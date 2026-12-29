@@ -1,6 +1,7 @@
 //
 // ddram.v
 // Copyright (c) 2019 Sorgelig
+// Modified for MiSTerShots in 2026: memory at 0x30000000
 //
 //
 // This source file is free software: you can redistribute it and/or modify
@@ -109,8 +110,8 @@ end
 
 assign DDRAM_BURSTCNT = DDRAM_WE ? 8'd1 : ram_burst;
 assign DDRAM_BE       = ram_read ? 8'hFF : ram_be;
-//assign DDRAM_ADDR     = {4'b0011, ram_address[27:3]}; // RAM at 0x30000000
-assign DDRAM_ADDR     = {6'b000111, ram_address[25:3]}; // RAM at 0x1C000000 (Faster!)
+// RAM at 0x30000000: the memory below 0x1FF00000 (mem=511M) belongs to Linux
+assign DDRAM_ADDR     = {4'b0011, ram_address[27:3]};
 assign DDRAM_RD       = ram_read;
 assign DDRAM_DIN      = ram_data;
 assign DDRAM_WE       = ram_write;

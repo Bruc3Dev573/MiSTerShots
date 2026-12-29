@@ -1,5 +1,6 @@
 
  // Psakhis video module with vram
+ // Modified for MiSTerShots in 2026: wider porches, registered totals and FIFO reset
 
 `timescale 1ns / 1ps
 
@@ -14,13 +15,13 @@ module vga (
    input  vga_wait_vblank, 
 
    input [15:0] H,    // width of visible area
-   input [7:0]  HFP,  // unused time before hsync 
-   input [7:0]  HS,   // width of hsync
-   input [7:0]  HBP,  // unused time after hsync
+   input [15:0] HFP,  // unused time before hsync
+   input [15:0] HS,   // width of hsync
+   input [15:0] HBP,  // unused time after hsync
    input [15:0] V,    // height of visible area
-   input [7:0]  VFP,  // unused time before vsync
-   input [7:0]  VS,   // width of vsync
-   input [7:0]  VBP,  // unused time after vsync
+   input [15:0] VFP,  // unused time before vsync
+   input [15:0] VS,   // width of vsync
+   input [15:0] VBP,  // unused time after vsync
    input        interlaced,  
    input        FB_interlaced, 
      
@@ -100,15 +101,17 @@ reg[23:0] vga_vblanks   = 0; // pixel's frame
 reg field = 1'b0;            // interlaced field (0 - odd / 1 - even)
 reg _hs, _vs, hb, vb;        // video signals
 
-wire[15:0] H_pulse_start;
-wire[15:0] V_total;
-wire[15:0] V_pulse_start;
-wire[15:0] V_pulse_end;
+reg[15:0] H_pulse_start;
+reg[15:0] V_total;
+reg[15:0] V_pulse_start;
+reg[15:0] V_pulse_end;
 
-assign H_pulse_start = (interlaced && field) ? (H+HFP) >> 1 : H+HFP;
-assign V_total       = (interlaced && field) ? V+VBP+VFP+VS - 1'b1 : V+VBP+VFP+VS;
-assign V_pulse_start = (interlaced && field) ? V+VFP + 1'b1 : V+VFP;
-assign V_pulse_end   = (interlaced && field) ? V+VFP+VS + 1'b1 : V+VFP+VS;
+always @(posedge clk_sys) begin
+	H_pulse_start <= (interlaced && field) ? (H+HFP) >> 1 : H+HFP;
+	V_total       <= (interlaced && field) ? V+VBP+VFP+VS - 1'b1 : V+VBP+VFP+VS;
+	V_pulse_start <= (interlaced && field) ? V+VFP + 1'b1 : V+VFP;
+	V_pulse_end   <= (interlaced && field) ? V+VFP+VS + 1'b1 : V+VFP+VS;
+end
 
 //assign r = out_ena_error ? pixel_overlay_error[23:16] : out_ena ? pixel_overlay[23:16] : out_ena_skip ? pixel_overlay_skip[23:16] : pixel[23:16];
 //assign g = out_ena_error ? pixel_overlay_error[15:8]  : out_ena ? pixel_overlay[15:8]  : out_ena_skip ? pixel_overlay_skip[15:8]  : pixel[15:8];
@@ -160,9 +163,12 @@ wire[14:0] fifo_rgb_queue[6];
 
 reg[2:0] fifo_rd = 3'd0, fifo_rd_next = 3'd1, fifo_wr1 = 3'd0, fifo_wr2 = 3'd1, fifo_wr3 = 3'd2, fifo_wr4 = 3'd3;
 reg fifo_ahead = 1'b0;
+reg fifo_reset = 1'b1;
+always @(posedge clk_sys) fifo_reset <= vram_reset | vga_reset;
+
 
 fifo_vga fifo_r0(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_r_in[0]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[0]),
@@ -175,7 +181,7 @@ fifo_vga fifo_r0(
 );
 
 fifo_vga fifo_g0(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_g_in[0]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[0]),
@@ -188,7 +194,7 @@ fifo_vga fifo_g0(
 );
 
 fifo_vga fifo_b0(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_b_in[0]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[0]),
@@ -201,7 +207,7 @@ fifo_vga fifo_b0(
 );
 
 fifo_vga fifo_r1(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_r_in[1]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[1]),
@@ -214,7 +220,7 @@ fifo_vga fifo_r1(
 );
 
 fifo_vga fifo_g1(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_g_in[1]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[1]),
@@ -227,7 +233,7 @@ fifo_vga fifo_g1(
 );
 
 fifo_vga fifo_b1(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_b_in[1]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[1]),
@@ -240,7 +246,7 @@ fifo_vga fifo_b1(
 );
 
 fifo_vga fifo_r2(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_r_in[2]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[2]),
@@ -253,7 +259,7 @@ fifo_vga fifo_r2(
 );
 
 fifo_vga fifo_g2(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_g_in[2]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[2]),
@@ -266,7 +272,7 @@ fifo_vga fifo_g2(
 );
 
 fifo_vga fifo_b2(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_b_in[2]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[2]),
@@ -279,7 +285,7 @@ fifo_vga fifo_b2(
 );
 
 fifo_vga fifo_r3(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_r_in[3]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[3]),
@@ -292,7 +298,7 @@ fifo_vga fifo_r3(
 );
 
 fifo_vga fifo_g3(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_g_in[3]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[3]),
@@ -305,7 +311,7 @@ fifo_vga fifo_g3(
 );
 
 fifo_vga fifo_b3(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_b_in[3]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[3]),
@@ -318,7 +324,7 @@ fifo_vga fifo_b3(
 );
 
 fifo_vga fifo_r4(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_r_in[4]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[4]),
@@ -331,7 +337,7 @@ fifo_vga fifo_r4(
 );
 
 fifo_vga fifo_g4(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_g_in[4]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[4]),
@@ -344,7 +350,7 @@ fifo_vga fifo_g4(
 );
 
 fifo_vga fifo_b4(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_b_in[4]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[4]),
@@ -357,7 +363,7 @@ fifo_vga fifo_b4(
 );
 
 fifo_vga fifo_r5(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_r_in[5]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[5]),
@@ -370,7 +376,7 @@ fifo_vga fifo_r5(
 );
 
 fifo_vga fifo_g5(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_g_in[5]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[5]),
@@ -383,7 +389,7 @@ fifo_vga fifo_g5(
 );
 
 fifo_vga fifo_b5(
-   .aclr(vram_reset | vga_reset),    
+   .aclr(fifo_reset),
    .data(fifo_rgb_b_in[5]),
    .rdclk(clk_sys),
    .rdreq(fifo_rgb_req[5]),

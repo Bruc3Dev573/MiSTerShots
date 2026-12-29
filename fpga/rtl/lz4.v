@@ -1,6 +1,7 @@
 //
 // lz4.v
 // Copyright (c) 2024 Psakhis 
+// Modified for MiSTerShots in 2026: narrower buffer counters
 //
 //
 // This source file is free software: you can redistribute it and/or modify
@@ -101,6 +102,11 @@ reg long_valid = 1'b0;
 reg paused = 1'b0;
 reg done = 1'b0;
 reg error = 1'b0;
+wire [10:0] buffered_bytes = block_write_total[10:0] - block_read_total[10:0];
+wire read_ready;
+wire read_ready_64;
+wire blocks_readed;
+
 
 
 //write new compressed bytes
@@ -538,14 +544,11 @@ always @(posedge lz4_clk) begin
        end          
 end
 
-wire read_ready;
-wire read_ready_64;
-wire blocks_readed;
 
-assign read_ready = block_write_total > block_read_total;
-assign read_ready_64 = block_write_total > block_read_total + 7;
+assign read_ready = buffered_bytes != 0;
+assign read_ready_64 = buffered_bytes > 7;
 assign blocks_readed = block_read_total >= lz4_compressed_bytes;
-assign lz4_write_ready = (block_write_total - block_read_total) < BLOCKS_SIZE << 3; 
+assign lz4_write_ready = buffered_bytes < (BLOCKS_SIZE << 3);
 assign lz4_uncompressed_byte = uncompressed_byte;
 assign lz4_byte_valid = byte_valid;
 //assign lz4_uncompressed_long = uncompressed_long; 

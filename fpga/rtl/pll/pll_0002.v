@@ -20,6 +20,13 @@ module  pll_0002(
 	output wire [63:0] reconfig_from_pll
 );
 
+	// Modified for MiSTerShots in 2026: 103.44 MHz
+	localparam MISTERSHOTS_PLL_FREQUENCY = "103.442059 MHz";
+	localparam MISTERSHOTS_PLL_C_HIGH = 2;
+	localparam MISTERSHOTS_PLL_C_LOW = 2;
+	localparam MISTERSHOTS_PLL_C_ODD = "false";
+	localparam MISTERSHOTS_PLL_K = "1182682810";
+
 	altera_pll #(
 		.fractional_vco_multiplier("true"),
 		.reference_clock_frequency("50.0 MHz"),
@@ -27,7 +34,7 @@ module  pll_0002(
 		.pll_dsm_out_sel("1st_order"),
 		.operation_mode("direct"),
 		.number_of_clocks(1),
-		.output_clock_frequency0("82.753648 MHz"),
+		.output_clock_frequency0(MISTERSHOTS_PLL_FREQUENCY),
 		.phase_shift0("0 ps"),
 		.duty_cycle0(50),
 		.output_clock_frequency1("0 MHz"),
@@ -91,13 +98,13 @@ module  pll_0002(
 		.n_cnt_bypass_en("true"),
 		.m_cnt_odd_div_duty_en("false"),
 		.n_cnt_odd_div_duty_en("false"),
-		.c_cnt_hi_div0(3),
-		.c_cnt_lo_div0(2),
+		.c_cnt_hi_div0(MISTERSHOTS_PLL_C_HIGH),
+		.c_cnt_lo_div0(MISTERSHOTS_PLL_C_LOW),
 		.c_cnt_prst0(1),
 		.c_cnt_ph_mux_prst0(0),
 		.c_cnt_in_src0("ph_mux_clk"),
 		.c_cnt_bypass_en0("false"),
-		.c_cnt_odd_div_duty_en0("true"),
+		.c_cnt_odd_div_duty_en0(MISTERSHOTS_PLL_C_ODD),
 		.c_cnt_hi_div1(1),
 		.c_cnt_lo_div1(1),
 		.c_cnt_prst1(1),
@@ -221,7 +228,7 @@ module  pll_0002(
 		.pll_cp_current(20),
 		.pll_bwctrl(4000),
 		.pll_output_clk_frequency("413.768239 MHz"),
-		.pll_fractional_division("1182682725"),
+		.pll_fractional_division(MISTERSHOTS_PLL_K),
 		.mimic_fbclk_type("none"),
 		.pll_fbclk_mux_1("glb"),
 		.pll_fbclk_mux_2("m_cnt"),

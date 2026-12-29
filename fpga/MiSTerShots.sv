@@ -1,5 +1,9 @@
 //============================================================================
 //
+//  MiSTerShots, derived from Groovy.sv of Groovy_MiSTer by psakhis
+//  (https://github.com/psakhis/Groovy_MiSTer, commit 109908c).
+//  Modified in 2026: shows pictures the gallery program puts in DDR memory.
+//
 //  This program is free software; you can redistribute it and/or modify it
 //  under the terms of the GNU General Public License as published by the Free
 //  Software Foundation; either version 2 of the License, or (at your option)
@@ -206,61 +210,28 @@ assign PWM_EN = hps_pwm;
 wire [1:0] ar = status[2:1];
 wire [1:0] scandoubler_fx = status[4:3];
 wire [1:0] scale = status[6:5];
+localparam [15:0] MISTERSHOTS_H = 16'd256;
+localparam [7:0] MISTERSHOTS_HFP = 8'd10, MISTERSHOTS_HS = 8'd24, MISTERSHOTS_HBP = 8'd41;
+localparam [15:0] MISTERSHOTS_V = 16'd240;
+localparam [7:0] MISTERSHOTS_VFP = 8'd2, MISTERSHOTS_VS = 8'd3, MISTERSHOTS_VBP = 8'd16;
+localparam [7:0] MISTERSHOTS_PLL_M0 = 8'd4, MISTERSHOTS_PLL_M1 = 8'd4;
+localparam [7:0] MISTERSHOTS_PLL_C0 = 8'd3, MISTERSHOTS_PLL_C1 = 8'd2;
+localparam [31:0] MISTERSHOTS_PLL_K = 32'd1182682725;
+localparam [7:0] MISTERSHOTS_CE_PIX = 8'd16;
+
 
 `include "build_id.v" 
 localparam CONF_STR = {
-   "Groovy;;",
-   "-;",   
-   "FC1,GMC,Load Gmc;",
+   "MiSTerShots;;",
    "-;",  
-   "P1,Video;",   
-   "P1O[4:3],Scandoubler Fx,None,CRT 25%,CRT 50%,CRT 75%;",  
-   "H0P1O[2:1],Aspect ratio,Original,Full Screen,[ARC1],[ARC2];",
-   "H0P1O[6:5],Scale,Normal,V-Integer,Narrower HV-Integer,Wider HV-Integer;",          
-   "H0P1O[10],Orientation,Horz,Vert;",
-   "H0P1-;",
-   "H1P1O[11],240p Crop,Off,On;",
-   "H2P1O[16:12],Crop Offset,0,+1,+2,+3,+4,+5,+6,+7,+8,-8,-7,-6,-5,-4,-3,-2,-1;",     
-   "P1-;",  
-   "P1O[21:17],CRT H offset,0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15,+16,+15,+14,+13,+12,+11,+10,+9,+8,+7,+6,+5,+4,+3,+2,+1;",  
-   "P1O[26:22],CRT V offset,0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15,+16,+15,+14,+13,+12,+11,+10,+9,+8,+7,+6,+5,+4,+3,+2,+1;",  
-   "H8P1O[47],CRT scale enable, Off,On;",  
-   "H3P1O[51:48],CRT scale factor,0,+1,+2,+3,+4,+5,+6,+7,-8,-7,-6,-5,-4,-3,-2,-1;",
-   "P1-;",
-   "P1O[37],PWM,Off,On;",
-   "P1-;",
-   "D4P1-,Debug options;",
-   "P1O[32],Volatile framebuffer,Off,On;",    
-   "P1O[46],Vsync overlay,Off,On;",
-	"P1-;",
-	"DBP1O[57:56],RGB mode,888,A888,565;",
-	"DCP1O[58],LZ4 frames,Off,On;",
-   "-;",  
-   "P2,Audio;",
-   "P2O[34],Audio,Off,On;",
-   "P2O[36:35],Desired buffer (ms),0,16,32,64;",   
-	"P2-;",
-	"D9P2O[53:52],Rate,-,22050,44100,48000;",
-	"DAP2O[55:54],Channels,-,1,2;",
+   "H0O[2:1],Aspect ratio,Original,Full Screen,[ARC1],[ARC2];",
+   "H0O[6:5],Scale,Normal,V-Integer,Narrower HV-Integer,Wider HV-Integer;",
+   "O[21:17],CRT H offset,0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15,+16,+15,+14,+13,+12,+11,+10,+9,+8,+7,+6,+5,+4,+3,+2,+1;",
+   "O[26:22],CRT V offset,0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15,+16,+15,+14,+13,+12,+11,+10,+9,+8,+7,+6,+5,+4,+3,+2,+1;",
    "-;",
-   "P3,Server;",         
-   "P3O[33],Screensaver,On,Off;",   
-   "P3O[45:44],ARM clock,Stock,+200Mhz,+400Mhz;",   
-   "P3O[42],Jumbo frames (Max MTU),Off,On;",   
-   "P3-;",
-   "D5P3-,Send inputs;",
-   "P3O[39:38],PS2,Off,Keyboard,Keyboard & Mouse;",
-   "P3O[41:40],Joysticks,Off,Digital,Analog;",
-   "P3-;",
-   "D6P3-,Debug options;",
-   "P3O[28:27],Verbose,Off,1,2,3;",
-   "P3O[29],Blit at,ASAP,End Line;", 
-	"DDP3O[59],Server type,UDP,XDP;",
-   "P3-;",	 
-   "D7P3-,Save and reload to apply!;",
-   "-;",
-   "J1,Button 1,Button 2,Button 3,Button 4,Button 5,Button 6,Button 7,Button 8, Button 9, Button 10;",        
-   "J2,Button 1,Button 2,Button 3,Button 4,Button 5,Button 6,Button 7,Button 8, Button 9, Button 10;",     
+   "J1,Open,Back,Timing,Menu,Previous,Next;",
+   "jn,A,B,Y,Start,L,R;",
+   "jp,A,B,Y,Start,L,R;",
    "V,v",`BUILD_DATE
 };
 
@@ -272,21 +243,17 @@ wire        forced_scandoubler;
 wire [21:0] gamma_bus;
 wire        direct_video;
 wire        video_rotated = 0;
-wire        no_rotate = ~status[10];
-
-wire        allow_crop_240p = ~forced_scandoubler && scale == 0 && !direct_video;
-wire        crop_240p = allow_crop_240p & status[11];
-wire [4:0]  crop_offset = status[16:12] < 9 ? {status[16:12]} : ( status[16:12] + 5'd15 );
 wire        hps_frameskip = !status[32];
 wire        hps_audio = status[34];
 wire [1:0]  hps_audio_buffer = status[36:35];
 wire        hps_pwm = status[37];
 wire        hps_vsync_overlay = status[46];
 
-wire [60:0] status;
+wire [62:0] status;
 
 wire [31:0] joy0;
 wire [31:0] joy1;
+wire [10:0] ps2_key;
 
 hps_io #(.CONF_STR(CONF_STR)) hps_io
 (
@@ -305,29 +272,15 @@ hps_io #(.CONF_STR(CONF_STR)) hps_io
    .status_menumask(status_menumask), 
         
    .joystick_0(joy0),
-   .joystick_1(joy1)
+   .joystick_1(joy1),
+   .ps2_key(ps2_key)
      
 );
 
 // OSD option visibility
 wire [15:0] status_menumask; // a high value hides the menu item
 
-assign status_menumask[15] = 0, 
-       status_menumask[14] = 0, 
-       status_menumask[13] = 1, 
-       status_menumask[12] = 1, 
-       status_menumask[11] = 1, 
-       status_menumask[10] = 1, 
-       status_menumask[9]  = 1, 
-       status_menumask[8]  = 0, //atm, CRT scale don't support interlaced
-       status_menumask[7]  = 1,
-       status_menumask[6]  = 1,
-       status_menumask[5]  = 1,
-       status_menumask[4]  = 1, 
-       status_menumask[3]  = ~hsize_enable, 		
-       status_menumask[2]  = ~crop_240p, 
-       status_menumask[1]  = ~allow_crop_240p, 
-       status_menumask[0]  = direct_video;
+assign status_menumask = {15'd0, direct_video};
 
 ////////////////////////////  HPS I/O  EXT ///////////////////////////////////
 
@@ -335,7 +288,8 @@ assign status_menumask[15] = 0,
 
 wire [35:0] EXT_BUS;
 reg  reset_switchres = 0, vga_frameskip = 0, vga_frameskip_prev = 0, reset_blit = 0, auto_blit = 0, reset_audio = 0, cmd_fskip = 0, reset_blit_lz4 = 0, auto_blit_lz4 = 0; 
-wire cmd_init, cmd_switchres, cmd_blit, cmd_logo, cmd_audio, cmd_blit_lz4, cmd_blit_vsync; 
+wire cmd_init, cmd_switchres, cmd_blit, cmd_logo, cmd_audio, cmd_blit_lz4_unused, cmd_blit_vsync;
+wire cmd_blit_lz4 = 1'b0;
 wire [15:0] audio_samples;
 wire [1:0] sound_rate, sound_chan, rgb_mode, lz4_field, lz4_ABCD;
 wire lz4_delta;
@@ -372,7 +326,7 @@ hps_ext hps_ext
         .reset_audio(reset_audio),
         .audio_samples(audio_samples),
         .reset_blit_lz4(reset_blit_lz4),
-        .cmd_blit_lz4(cmd_blit_lz4),
+        .cmd_blit_lz4(cmd_blit_lz4_unused),
         .lz4_size(lz4_size),
         .lz4_ABCD(lz4_ABCD),
         .lz4_field(lz4_field),
@@ -520,7 +474,6 @@ parameter DDR_LZ_OFFSET_A = 28'h3320ff;
 parameter DDR_LZ_OFFSET_B = 28'h4c70ff; 
 parameter DDR_LZ_OFFSET_C = 28'h65c0ff; 
 parameter DDR_LZ_OFFSET_D = 28'h7f10ff; 
-
 assign DDRAM_CLK = clk_sys;
 
 wire [63:0]  ddr_data;
@@ -535,16 +488,31 @@ reg[1:0]     ddr_data_idx = 2'd0;
 
 reg  [63:0]  ddr_data_to_write={8'h00,8'h00,8'h00,8'h00,8'h00,8'h73,8'h65,8'h72};
 
+// the gallery program's exchange has the memory while it is busy
+wire         mail_busy, mail_mem_rd, mail_mem_wr;
+wire [27:1]  mail_mem_addr;
+wire [63:0]  mail_mem_din;
+wire  [7:0]  mail_mem_burst;
+
 
 ddram ddram
 (
-        .*,   
-        .mem_addr(ddr_addr[27:1]),
-        .mem_dout(ddr_data),               
-        .mem_din(ddr_data_to_write),                    
-        .mem_rd(ddr_data_req),       
-        .mem_burst(ddr_burst),             
-        .mem_wr(ddr_data_write),                  
+        .DDRAM_CLK(DDRAM_CLK),
+        .DDRAM_BUSY(DDRAM_BUSY),
+        .DDRAM_BURSTCNT(DDRAM_BURSTCNT),
+        .DDRAM_ADDR(DDRAM_ADDR),
+        .DDRAM_DOUT(DDRAM_DOUT),
+        .DDRAM_DOUT_READY(DDRAM_DOUT_READY),
+        .DDRAM_RD(DDRAM_RD),
+        .DDRAM_DIN(DDRAM_DIN),
+        .DDRAM_BE(DDRAM_BE),
+        .DDRAM_WE(DDRAM_WE),
+        .mem_addr(mail_busy ? mail_mem_addr : ddr_addr[27:1]),
+        .mem_dout(ddr_data),
+        .mem_din(mail_busy ? mail_mem_din : ddr_data_to_write),
+        .mem_rd(mail_busy ? mail_mem_rd : ddr_data_req),
+        .mem_burst(mail_busy ? mail_mem_burst : ddr_burst),
+        .mem_wr(mail_busy ? mail_mem_wr : ddr_data_write),
         .mem_busy(ddr_busy),
         .mem_dready(ddr_data_ready)                
       
@@ -679,6 +647,7 @@ parameter S_Idle                  = 8'd00;
 parameter S_Dispatcher            = 8'd01; 
 parameter S_Defaults              = 8'd90; 
 parameter S_Reset                 = 8'd91; 
+parameter S_Mailbox               = 8'd40; 
 
 // Raw Blit 
 parameter S_Blit_Header_Raw       = 8'd20; 
@@ -726,23 +695,22 @@ reg [23:0] PoC_frame_ddr       = 24'd0;
 reg [15:0] PoC_subframe_bl_ddr = 16'd0;
 reg [23:0] PoC_subframe_px_ddr = 24'd0;
 
-// Modeline from arm (default 256x240 sms)
-reg [15:0] PoC_H          = 16'd256;
-reg [7:0]  PoC_HFP        = 8'd10;
-reg [7:0]  PoC_HS         = 8'd24;
-reg [7:0]  PoC_HBP        = 8'd41;
-reg [15:0] PoC_V          = 16'd240;
-reg [7:0]  PoC_VFP        = 8'd2;
-reg [7:0]  PoC_VS         = 8'd3;
-reg [7:0]  PoC_VBP        = 8'd16;
+// Safe startup modeline, fixed by the selected build.
+reg [15:0] PoC_H          = MISTERSHOTS_H;
+reg [15:0] PoC_HFP        = MISTERSHOTS_HFP;
+reg [15:0] PoC_HS         = MISTERSHOTS_HS;
+reg [15:0] PoC_HBP        = MISTERSHOTS_HBP;
+reg [15:0] PoC_V          = MISTERSHOTS_V;
+reg [15:0] PoC_VFP        = MISTERSHOTS_VFP;
+reg [15:0] PoC_VS         = MISTERSHOTS_VS;
+reg [15:0] PoC_VBP        = MISTERSHOTS_VBP;
 
-// PLL (default 60hz for sms)
-reg [7:0]  PoC_pll_F_M0   = 8'd4;
-reg [7:0]  PoC_pll_F_M1   = 8'd4;
-reg [7:0]  PoC_pll_F_C0   = 8'd3;
-reg [7:0]  PoC_pll_F_C1   = 8'd2;
-reg [31:0] PoC_pll_F_K    = 32'd1182682725;
-reg [7:0]  PoC_ce_pix     = 8'd16;
+reg [7:0]  PoC_pll_F_M0   = MISTERSHOTS_PLL_M0;
+reg [7:0]  PoC_pll_F_M1   = MISTERSHOTS_PLL_M1;
+reg [7:0]  PoC_pll_F_C0   = MISTERSHOTS_PLL_C0;
+reg [7:0]  PoC_pll_F_C1   = MISTERSHOTS_PLL_C1;
+reg [31:0] PoC_pll_F_K    = MISTERSHOTS_PLL_K;
+reg [7:0]  PoC_ce_pix     = MISTERSHOTS_CE_PIX;
 
 reg        PoC_pll_S      = 1'b0; //scandoubler 480i
 
@@ -756,7 +724,8 @@ reg [23:0] PoC_frame_vram = 24'd0;
 // Pixels writed on current frame for subframe updates 
 reg [23:0] PoC_subframe_px_vram = 24'd0;
 reg [15:0] PoC_subframe_bl_vram = 16'd0;
-
+reg [15:0] PoC_frameskip_line = 16'd0;
+reg [31:0] PoC_frameskip_product = 32'd0;
 reg [23:0] PoC_px_frameskip    = 24'd0;
 reg [7:0]  PoC_state_frameskip = 8'd0;
 
@@ -790,6 +759,7 @@ reg [23:0] PoC_subframe_px_lz4 = 24'd0;
 reg        PoC_lz4_delta = 1'b0;
 reg [6:0]  PoC_lz4_delta_index = 7'd0;
 reg [63:0] PoC_lz4_delta_FB[128];
+reg [63:0] PoC_lz4_delta_long = 64'd0;
 reg        PoC_lz4_delta_req;
 reg [27:0] PoC_lz4_delta_bytes = 28'd0;
 
@@ -799,14 +769,74 @@ reg  PoC_test1 = 1'b0;
 reg  PoC_test2 = 1'b0;
 */
 
+reg [27:0] picture_offset = 28'd0;
+reg  [7:0] picture_arx = 8'd0, picture_ary = 8'd0; // 0: 4:3
+reg mail_mode = 1'b0; // the picture and its timing come from the gallery program
+reg frameskip_end_pending = 1'b0;
+reg frameskip_line_pending = 1'b0;
+
+// Gallery program: served once per frame, in vertical blanking
+reg mail_due = 1'b0, mail_vblank = 1'b0, mail_start = 1'b0;
+reg [7:0] mail_return = S_Idle;
+wire mail_ready = !RESET && mail_due && vblank_core && !ddr_busy && !mail_busy && !mail_start;
+wire mail_done, mail_take, mail_new_timing, mail_interlaced;
+wire [27:0] mail_offset;
+wire [15:0] mail_h_active, mail_h_fp, mail_h_sync, mail_h_bp;
+wire [15:0] mail_v_active, mail_v_fp, mail_v_sync, mail_v_bp;
+wire  [7:0] mail_pll_m0, mail_pll_m1, mail_pll_c0, mail_pll_c1, mail_ce_pix, mail_arx, mail_ary;
+wire [31:0] mail_pll_k;
+
+shots_mailbox shots_mailbox
+(
+ .clk(clk_sys),
+ .reset(RESET),
+ .start(mail_start),
+ .busy(mail_busy),
+ .done(mail_done),
+ .take(mail_take),
+ .new_timing(mail_new_timing),
+ .pad(joy0[15:0] | joy1[15:0]),
+ .key(ps2_key),
+ .osd(OSD_STATUS),
+ .active(mail_mode),
+ .mem_addr(mail_mem_addr),
+ .mem_din(mail_mem_din),
+ .mem_rd(mail_mem_rd),
+ .mem_burst(mail_mem_burst),
+ .mem_wr(mail_mem_wr),
+ .mem_dout(ddr_data),
+ .mem_busy(ddr_busy),
+ .mem_dready(ddr_data_ready),
+ .offset(mail_offset),
+ .h_active(mail_h_active), .h_fp(mail_h_fp), .h_sync(mail_h_sync), .h_bp(mail_h_bp),
+ .v_active(mail_v_active), .v_fp(mail_v_fp), .v_sync(mail_v_sync), .v_bp(mail_v_bp),
+ .pll_m0(mail_pll_m0), .pll_m1(mail_pll_m1), .pll_c0(mail_pll_c0), .pll_c1(mail_pll_c1),
+ .ce_pix(mail_ce_pix), .pll_k(mail_pll_k), .interlaced(mail_interlaced),
+ .aspect_x(mail_arx), .aspect_y(mail_ary)
+);
+
 // Main flow
 always @(posedge clk_sys) begin                                                                                                                                                                                                                                                                 
    
-  cmd_fskip <= 1'b0;     
-  if (!cmd_switchres && vga_frameskip && vblank_core && vga_vcount > PoC_interlaced) begin 
-    vga_frameskip       <= 1'b0; 
-    vga_frameskip_prev  <= 1'b1;    
-  end      
+  cmd_fskip <= 1'b0;
+  PoC_frameskip_line <= vga_vcount + 10'd1 + PoC_interlaced;
+  PoC_frameskip_product <= PoC_H * PoC_frameskip_line;
+  frameskip_end_pending <= PoC_frameskip_line >= PoC_V &&
+                           PoC_H > vram_queue &&
+                           vram_queue + 20 < vram_pixels &&
+                           vga_pixels > vram_pixels &&
+                           vram_pixels > (PoC_H << 2);
+  frameskip_line_pending <= PoC_frameskip_line < PoC_V &&
+                            PoC_H > vram_queue &&
+                            vram_queue + 20 < vram_pixels &&
+                            (PoC_frameskip_product >> PoC_FB_interlaced) > vram_pixels;
+  mail_start <= 1'b0;
+  mail_vblank <= vblank_core;
+  if (vblank_core && !mail_vblank) mail_due <= 1'b1;
+  if (!cmd_switchres && vga_frameskip && vblank_core && vga_vcount > PoC_interlaced) begin
+    vga_frameskip       <= 1'b0;
+    vga_frameskip_prev  <= 1'b1;
+  end
   
   // verify if vram has pixels needed for next line to activate non volatile framebuffer (cmd_fskip)   
   if ((hps_frameskip || cmd_logo) && PoC_frame_vram != 0) begin      
@@ -815,20 +845,17 @@ always @(posedge clk_sys) begin
         PoC_state_frameskip   <= S_Blit_Auto_First;     
       end else
       if (!vblank_core) begin
-        if (vga_vcount + 1 + PoC_interlaced >= PoC_V && PoC_H > vram_queue && vram_queue + 20 < vram_pixels && vga_pixels > vram_pixels && vram_pixels > (PoC_H << 2)) begin // last line interlaced
-            cmd_fskip           <= 1'b1;     
+        if (frameskip_end_pending) begin // last line interlaced
+            cmd_fskip           <= 1'b1;
             PoC_state_frameskip <= S_Blit_Auto_End;
-        end else
-        if (vga_vcount + 1 + PoC_interlaced < PoC_V && PoC_H > vram_queue && vram_queue + 20 < vram_pixels && ((PoC_H * (vga_vcount + 10'd1 + PoC_interlaced)) >> PoC_FB_interlaced) > vram_pixels) begin // next line
-            cmd_fskip           <= 1'b1;                 
+        end else if (frameskip_line_pending) begin // next line
+            cmd_fskip           <= 1'b1;
             PoC_state_frameskip <= S_Blit_Auto_Line;
-        end 
+        end
       end 
     end 
-       
 
-   // case -> only evaluates first match (break implicit), if not then default        
-   case (state)
+  case (state)
    
          S_Idle: // start?                         
          begin          			 
@@ -892,7 +919,13 @@ always @(posedge clk_sys) begin
            PoC_lz4_field              <= 2'd0;          
            auto_blit_lz4              <= 1'b0;
            
-           if (cmd_init) state        <= S_Dispatcher;			 
+           if (cmd_init || mail_mode) state <= S_Dispatcher;
+           else if (mail_ready) begin
+             mail_due <= 1'b0;
+             mail_start <= 1'b1;
+             mail_return <= S_Idle;
+             state <= S_Mailbox;
+           end
          end         
          
          S_Dispatcher: // what to do? dispatcher
@@ -912,10 +945,22 @@ always @(posedge clk_sys) begin
            ddr_data_req       <= 1'b0;                                                                              
            ddr_addr           <= 28'd0;             
            lz4_reset          <= 1'b0;                                        
-           vram_active        <= cmd_init ? 1'b1 : 1'b0;                                            
-           if (!cmd_init) begin   // reset to defaults                    
-             state            <= S_Defaults;                            
-           end else if (!ddr_busy) begin  
+           vram_active <= cmd_init || mail_mode;
+           if (!cmd_init && !mail_mode) begin
+             state <= S_Defaults;
+           end else if (!ddr_busy && !mail_busy) begin
+             if (mail_mode && PoC_frame_vram == 0 && PoC_subframe_px_vram == 0) begin
+               PoC_frame_ddr <= vga_frame + 1'b1;
+               PoC_subframe_px_ddr <= PoC_H * PoC_V;
+               PoC_subframe_bl_ddr <= 16'd1;
+               state <= S_Blit_Raw;
+             end else
+             if (mail_ready) begin
+               mail_due <= 1'b0;
+               mail_start <= 1'b1;
+               mail_return <= S_Dispatcher;
+               state <= S_Mailbox;
+             end else
              if (cmd_scandoubler != PoC_pll_S && (vblank_core || PoC_subframe_px_vram == 0)) begin // scandoubler request for 480i              
                state                 <= S_Switchres_Scandoubler;
              end else                        
@@ -1013,9 +1058,9 @@ always @(posedge clk_sys) begin
            if (!cmd_audio && PoC_subframe_vram_bytes < PoC_subframe_ddr_bytes && (vga_pixels == PoC_subframe_px_ddr || ((PoC_subframe_ddr_bytes - PoC_subframe_vram_bytes) >> 3) > 0)) begin   
              if (!ddr_busy && vram_req_ready) begin                      
                ddr_burst    <= PoC_subframe_ddr_bytes - PoC_subframe_vram_bytes > 24'd1023 ? 8'd128 : vga_pixels == PoC_subframe_px_ddr ? ((PoC_subframe_ddr_bytes - PoC_subframe_vram_bytes) >> 3) + 1'b1 : (PoC_subframe_ddr_bytes - PoC_subframe_vram_bytes) >> 3;                                                           
-               ddr_addr     <= PoC_FB_interlaced && (PoC_frame_switchres + PoC_frame_ddr) % 2 == 1 ? DDR_FD_OFFSET + PoC_subframe_vram_bytes : DDR_FB_OFFSET + PoC_subframe_vram_bytes;                          
-               ddr_data_req <= 1'b1;                                              
-               state        <= S_Blit_Copy_Raw;                                                                                                                
+               ddr_addr     <= PoC_FB_interlaced && (PoC_frame_switchres + PoC_frame_ddr) % 2 == 1 ? DDR_FD_OFFSET + PoC_subframe_vram_bytes : DDR_FB_OFFSET + picture_offset + PoC_subframe_vram_bytes;
+               ddr_data_req <= 1'b1;
+               state        <= S_Blit_Copy_Raw;
              end   
            end else state   <= S_Dispatcher;                                                                             
          end 
@@ -1068,7 +1113,7 @@ always @(posedge clk_sys) begin
          begin                                                               
            if (PoC_state_frameskip == S_Blit_Auto_First) PoC_px_frameskip <= (PoC_H << PoC_interlaced) + 24'd3;
            else if (PoC_state_frameskip == S_Blit_Auto_End) PoC_px_frameskip <= vga_pixels;
-                else PoC_px_frameskip <= ((PoC_H * (vga_vcount + 10'd1 + PoC_interlaced)) >> PoC_FB_interlaced) + 24'd3;                               
+           else PoC_px_frameskip <= (PoC_frameskip_product >> PoC_FB_interlaced) + 24'd3;
            state <= PoC_state_frameskip == S_Blit_Auto_First ? S_Blit_Auto_First : S_Blit_Auto_Line;                                                                               
          end            
          
@@ -1121,6 +1166,22 @@ always @(posedge clk_sys) begin
            end                              
          end                 
          
+         S_Mailbox: // gallery program: pad out, picture or timing in
+         if (mail_done) begin
+           state <= mail_return;
+           if (mail_new_timing) begin
+             mail_mode <= 1'b1;
+             picture_offset <= mail_offset;
+             {picture_arx, picture_ary} <= {mail_arx, mail_ary};
+             ddr_data_tmp[152+:08] <= mail_interlaced ? 8'd2 : 8'd0;
+             state <= S_Switchres_PLL;
+           end else if (mail_take && mail_mode) begin
+             picture_offset <= mail_offset;
+           end
+         end else if (RESET) begin // the exchange was cut short
+           state <= mail_return;
+         end
+
          S_Switchres_Header: // switchres requested and data ready
          begin        
            if (ddr_busy) ddr_data_req <= 1'b0;     
@@ -1137,23 +1198,23 @@ always @(posedge clk_sys) begin
          begin                                                                                   
            if (vblank_core || vga_frame == 0 || (vram_pixels == 0 && PoC_frame_ddr == 0)) begin                                                                                          
            // modeline                                   
-             PoC_H         <= ddr_data_tmp[0  +:16];
-             PoC_HFP       <= ddr_data_tmp[16 +:08];
-             PoC_HS        <= ddr_data_tmp[24 +:08];
-             PoC_HBP       <= ddr_data_tmp[32 +:08];
-             PoC_V         <= ddr_data_tmp[40 +:16];
-             PoC_VFP       <= ddr_data_tmp[56 +:08];
-             PoC_VS        <= ddr_data_tmp[64 +:08];
-             PoC_VBP       <= ddr_data_tmp[72 +:08];                                 
-           // pixel clock                                                
-             PoC_pll_F_M0  <= ddr_data_tmp[80  +:08];
-             PoC_pll_F_M1  <= ddr_data_tmp[88  +:08];
-             PoC_pll_F_C0  <= ddr_data_tmp[96  +:08];
-             PoC_pll_F_C1  <= ddr_data_tmp[104 +:08];
-             PoC_pll_F_K   <= ddr_data_tmp[112 +:32];                                           
-             PoC_ce_pix    <= ddr_data_tmp[144 +:08];        
-          
-             PoC_interlaced      <= ddr_data_tmp[152 +:08] >= 1 ? 1'b1 : 1'b0;                                               
+             PoC_H         <= mail_mode ? mail_h_active : ddr_data_tmp[0  +:16];
+             PoC_HFP       <= mail_mode ? mail_h_fp     : {8'd0, ddr_data_tmp[16 +:08]};
+             PoC_HS        <= mail_mode ? mail_h_sync   : {8'd0, ddr_data_tmp[24 +:08]};
+             PoC_HBP       <= mail_mode ? mail_h_bp     : {8'd0, ddr_data_tmp[32 +:08]};
+             PoC_V         <= mail_mode ? mail_v_active : ddr_data_tmp[40 +:16];
+             PoC_VFP       <= mail_mode ? mail_v_fp     : {8'd0, ddr_data_tmp[56 +:08]};
+             PoC_VS        <= mail_mode ? mail_v_sync   : {8'd0, ddr_data_tmp[64 +:08]};
+             PoC_VBP       <= mail_mode ? mail_v_bp     : {8'd0, ddr_data_tmp[72 +:08]};
+           // pixel clock
+             PoC_pll_F_M0  <= mail_mode ? mail_pll_m0 : ddr_data_tmp[80  +:08];
+             PoC_pll_F_M1  <= mail_mode ? mail_pll_m1 : ddr_data_tmp[88  +:08];
+             PoC_pll_F_C0  <= mail_mode ? mail_pll_c0 : ddr_data_tmp[96  +:08];
+             PoC_pll_F_C1  <= mail_mode ? mail_pll_c1 : ddr_data_tmp[104 +:08];
+             PoC_pll_F_K   <= mail_mode ? mail_pll_k  : ddr_data_tmp[112 +:32];
+             PoC_ce_pix    <= mail_mode ? mail_ce_pix : ddr_data_tmp[144 +:08];
+
+             PoC_interlaced      <= mail_mode ? mail_interlaced : ddr_data_tmp[152 +:08] >= 1;
              PoC_FB_interlaced   <= ddr_data_tmp[152 +:08] == 1 ? 1'b1 : 1'b0;                        
              PoC_frame_switchres <= vga_frame + 1'b1;           
              PoC_pll_S           <= (forced_scandoubler || scandoubler_fx != 2'b00) && ddr_data_tmp[152 +:08] == 2 ? 1'b1 : 1'b0;                              
@@ -1379,6 +1440,7 @@ always @(posedge clk_sys) begin
            lz4_write_long      <= 1'b0;                                                                                         
            lz4_stop            <= 1'b1;
            lz4_run             <= 1'b1;		       		  
+           PoC_lz4_delta_long <= PoC_lz4_delta ? PoC_lz4_delta_FB[PoC_lz4_delta_index] : 64'd0;
            state               <= PoC_lz4_delta_req ? S_Delta_Prepare : S_Blit_Inflate_Lz4;        
          end
        
@@ -1410,6 +1472,7 @@ always @(posedge clk_sys) begin
 				 ddr_data_to_write     <= lz4_uncompressed_long; 
              if (PoC_lz4_delta) begin				               				 								
 				   PoC_lz4_delta_index   <= PoC_lz4_delta_index + 1'b1;	
+               PoC_lz4_delta_long  <= PoC_lz4_delta_FB[PoC_lz4_delta_index + 1'b1];
 	            PoC_lz4_delta_req     <= PoC_lz4_delta_index == 7'd127 ? 1'b1 : 1'b0; // we need read framebuffer to add frame delta
 				 end 
            //end update
@@ -1645,8 +1708,22 @@ wire hs_jt, vs_jt;
 
 // H/V offset
 
-wire [4:0] hoffset = status[21:17];
-wire [4:0] voffset = status[26:22];
+wire [5:0] hoffset;
+wire [4:0] voffset;
+crt_offset crt_offset
+(
+ .clk(clk_sys),
+ .h_step(status[21:17]),
+ .v_step(status[26:22]),
+ .h_active(PoC_H),
+ .h_fp(PoC_HFP),
+ .h_bp(PoC_HBP),
+ .v_fp(PoC_VFP),
+ .v_bp(PoC_VBP),
+ .interlaced(PoC_interlaced),
+ .h_offset(hoffset),
+ .v_offset(voffset)
+);
 jtframe_resync jtframe_resync
 (
  .clk(clk_sys),
@@ -1661,37 +1738,20 @@ jtframe_resync jtframe_resync
  .vs_out(vs_jt)
 );
 
-// Horizontal scaling for CRT
-wire       hsize_enable = status[47];
-wire [3:0] hsize_scale = status[51:48];
-wire       hsize_hs, hsize_vs, hsize_hb, hsize_vb;
-wire [7:0] hsize_r, hsize_g, hsize_b;
-
- jtframe_hsize #(.COLORW(8)) u_hsize(
-        .clk        ( clk_sys  ),
-        .pxl_cen    ( ce_pix   ),
-        .pxl2_cen   ( ce_pix2  ),
-
-        .scale      ( hsize_scale  ),
-        .offset     ( 5'd0         ),
-        .enable     ( hsize_enable ),
-
-        .r_in       ( r_core    ),
-        .g_in       ( g_core    ),
-        .b_in       ( b_core    ),
-        .HS_in      ( hs_jt ),
-        .VS_in      ( vs_jt ),
-        .HB_in      ( hblank_core ),
-        .VB_in      ( vblank_core ),
-        // filtered video
-        .HS_out     ( hsize_hs  ),
-        .VS_out     ( hsize_vs  ),
-        .HB_out     ( hsize_hb  ),
-        .VB_out     ( hsize_vb  ),
-        .r_out      ( hsize_r   ),
-        .g_out      ( hsize_g   ),
-        .b_out      ( hsize_b   )
-    );
+// MiSTerShots keeps the captured active pixels unchanged.
+wire       hsize_hs = hs_jt;
+wire       hsize_vs = vs_jt;
+// vga.v registers each pixel one ce_pix after the blanking that frames it
+// (and jtframe_resync puts the syncs one ce_pix late too): blanking one
+// ce_pix late makes DE frame the picture, not a black column ahead of it
+// with the last one left out, and restores the back porch the timing asks for
+reg        hblank_px = 1'b1, vblank_px = 1'b1;
+always @(posedge clk_sys) if (ce_pix) {hblank_px, vblank_px} <= {hblank_core, vblank_core};
+wire       hsize_hb = hblank_px;
+wire       hsize_vb = vblank_px;
+wire [7:0] hsize_r = r_core;
+wire [7:0] hsize_g = g_core;
+wire [7:0] hsize_b = b_core;
 
 video_mixer #(640, 0, 1) video_mixer(
  .CLK_VIDEO(CLK_VIDEO),
@@ -1736,10 +1796,10 @@ video_freak video_freak(
  .VIDEO_ARY(VIDEO_ARY),
 
  .VGA_DE_IN(VGA_DE_MIXER),
- .ARX((!ar) ? ( no_rotate ? 12'd4 : 12'd3 ) : (ar - 1'd1)),
- .ARY((!ar) ? ( no_rotate ? 12'd3 : 12'd4 ) : 12'd0),
- .CROP_SIZE(crop_240p ? 240 : 0),
- .CROP_OFF(crop_offset),
+ .ARX((!ar) ? ( |picture_ary ? {4'd0, picture_arx} : 12'd4 ) : (ar - 1'd1)),
+ .ARY((!ar) ? ( |picture_ary ? {4'd0, picture_ary} : 12'd3 ) : 12'd0),
+ .CROP_SIZE(0),
+ .CROP_OFF(0),
  .SCALE(scale)
 );
 
@@ -1790,31 +1850,19 @@ wire[63:0] lz4_uncompressed_long;
 wire [31:0] lz4_uncompressed_bytes, lz4_readed_bytes, lz4_writed_bytes;
 wire[3:0] lz4_state;
 
-lz4 lz4
-(           
- .lz4_clk                (clk_sys),     
- .lz4_reset              (lz4_reset), 
- .lz4_mode_64            (1'b1),    
- .lz4_run                (lz4_run),     
- .lz4_stop               ((ddr_data_write && ddr_busy) || (PoC_lz4_delta_req) ? 1'b1 : lz4_stop), // last uncompressed not writed!
- .lz4_compressed_bytes   (lz4_compressed_bytes),       
- .lz4_compressed_long    (lz4_compressed_long),
- .lz4_write_long         (lz4_write_long),
- .lz4_write_ready        (lz4_write_ready),
- .lz4_uncompressed_byte  (lz4_uncompressed_byte),
- .lz4_byte_valid         (lz4_byte_valid),               
- .lz4_uncompressed_long  (lz4_uncompressed_long),
- .lz4_long_valid         (lz4_long_valid),               
- .lz4_uncompressed_bytes (lz4_uncompressed_bytes),           
- .lz4_paused             (lz4_paused),        
- .lz4_done               (lz4_done),               
- .lz4_error              (lz4_error),
- .lz4_state              (lz4_state), 
- .lz4_writed_bytes       (lz4_writed_bytes),
- .lz4_readed_bytes       (lz4_readed_bytes),
- .lz4_read_ready         (lz4_read_ready),
- .lz4_delta_long         (PoC_lz4_delta_FB[PoC_lz4_delta_index])      
-);   
+assign lz4_write_ready       = 1'b0;
+assign lz4_uncompressed_byte = 8'd0;
+assign lz4_byte_valid        = 1'b0;
+assign lz4_uncompressed_long = 64'd0;
+assign lz4_long_valid        = 1'b0;
+assign lz4_uncompressed_bytes = 32'd0;
+assign lz4_paused            = 1'b0;
+assign lz4_done              = 1'b0;
+assign lz4_error             = 1'b0;
+assign lz4_state             = 4'd0;
+assign lz4_writed_bytes      = 32'd0;
+assign lz4_readed_bytes      = 32'd0;
+assign lz4_read_ready        = 1'b0;
 
 
 

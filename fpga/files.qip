@@ -1,5 +1,5 @@
 set_global_assignment -name VERILOG_FILE sys/vga_pwm.v
-set_global_assignment -name SDC_FILE Groovy.sdc
+set_global_assignment -name SDC_FILE MiSTerShots.sdc
 set_global_assignment -name VERILOG_FILE rtl/binary_to_bcd.v
 set_global_assignment -name VHDL_FILE rtl/vga_overlay.vhd
 set_global_assignment -name QIP_FILE rtl/fifo_vga.qip
@@ -10,4 +10,6 @@ set_global_assignment -name VERILOG_FILE rtl/JTFRAME/jtframe_resync.v
 set_global_assignment -name VERILOG_FILE rtl/vga.v
 set_global_assignment -name VERILOG_FILE rtl/sound.v
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/ddram.sv
-set_global_assignment -name SYSTEMVERILOG_FILE Groovy.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/shots_mailbox.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/crt_offset.sv
+set_global_assignment -name SYSTEMVERILOG_FILE MiSTerShots.sv
