@@ -1,0 +1,148 @@
+# MiSTerShots
+
+[English](README.md) | Italiano
+
+Una galleria per gli screenshot del tuo MiSTer. Li sfogli con il pad, per core e per gioco, e li apri a schermo intero con i pixel originali e il timing video della loro console: su CRT, su HDMI o su entrambi.
+
+![La galleria](docs/games.png)
+
+- Funziona con il software MiSTer standard: non sostituisce nulla e non lascia niente attivo in sottofondo.
+- I tuoi screenshot vengono solo letti, mai modificati.
+- Sempre 15 kHz, su ogni uscita.
+
+## Installazione
+
+Servono un MiSTer (DE10-Nano) e un pad o una tastiera. La SDRAM non serve.
+
+1. Scarica lo zip dalla pagina [Releases](../../releases).
+2. Copia la sua cartella `Scripts` nella radice della scheda SD, unendola a quella che c'è già. Il risultato è:
+
+   ```text
+   /media/fat/Scripts/MiSTerShots.sh
+   /media/fat/Scripts/MiSTerShots/
+   ```
+
+3. Sul MiSTer apri **Scripts** e avvia **MiSTerShots**.
+
+Per aggiornare, copia i file nuovi sopra quelli vecchi.
+
+## Fare screenshot che la galleria può mostrare
+
+Durante un gioco premi **Shift sinistro + Win + Stamp**. Con Shift il MiSTer salva l'immagine *raw*, cioè i pixel esatti del core.
+
+Senza Shift salva l'immagine già scalata per l'uscita video. Quei file non contengono più i pixel originali, quindi la galleria non li elenca.
+
+## Come si usa
+
+| Tasto (nomi SNES) | Galleria | Schermo intero |
+|---|---|---|
+| Croce | sceglie; tenuta premuta scorre | sinistra / destra: precedente / successivo |
+| A | apre | |
+| B | torna indietro | torna indietro |
+| L / R | core precedente / successivo; dentro un gioco, pagina | precedente / successivo |
+| Y | ricerca | timing |
+| Start | menu | mostra o nasconde le informazioni |
+
+Nel menu trovi la ricerca (**Search**), gli screenshot recenti (**Recent screenshots**), l'elenco dei core (**Choose core**), l'ordinamento (**Sort**) e la chiusura (**Close**), che torna al menu del MiSTer. Puoi uscire anche caricando un altro core.
+
+Con la tastiera: frecce, Invio, Esc, Pag su e Pag giù. Per cercare basta scrivere. Tab apre il menu; a schermo intero Y apre il timing.
+
+Se un tasto non fa quello che ti aspetti, apri il menu del MiSTer (F12) e usa **Define MiSTerShots buttons**.
+
+| Un gioco | Schermo intero | Timing |
+|---|---|---|
+| ![Gli screenshot di un gioco](docs/shots.png) | ![Uno screenshot a schermo intero](docs/view.png) | ![La scelta del timing](docs/timing.png) |
+
+## CRT e HDMI
+
+MiSTerShots segue il tuo `MiSTer.ini`: non c'è niente da impostare apposta.
+
+**CRT.** L'uscita analogica riceve un segnale a 15 kHz costruito per ogni screenshot: le sue linee, la sua larghezza, la sua frequenza. Se l'immagine non è centrata, apri il menu del MiSTer (F12) e regola **CRT H offset** e **CRT V offset**. Spostano l'immagine fin dove lo permettono i bordi di quel segnale.
+
+**HDMI.** Lo scaler del MiSTer ingrandisce l'immagine con i tuoi filtri abituali. **Aspect ratio** e **Scale** sono nel menu del MiSTer (F12). I giochi delle console portatili mantengono le proporzioni del loro schermo, tutti gli altri sono in 4:3.
+
+**Tutti e due insieme.** Ogni uscita mostra lo stesso screenshot nello stesso momento: il CRT direttamente, l'HDMI attraverso lo scaler. Con `vga_scaler=1` anche l'uscita analogica passa dallo scaler e non porta più il timing originale.
+
+Gli screenshot di giochi e computer a 31 kHz non si possono mostrare: il core rifiuta qualsiasi segnale che un monitor a 15 kHz non reggerebbe.
+
+## Timing
+
+Un PNG contiene i pixel, non il segnale video. La galleria dice sempre da dove arriva il timing che stai vedendo:
+
+| Scritta | Significato |
+|---|---|
+| measured | È scritto nel file che cosa stava inviando il core. Lo fanno solo alcune versioni modificate di MiSTer |
+| from table | Valori noti per SNES, NES, Mega Drive, Mega CD, 32X, Master System, PC Engine, Neo Geo, PlayStation e CPS-3 |
+| estimated | Ricavato dalle dimensioni dell'immagine: 60 Hz, oppure 50 Hz se ha le linee di un'immagine PAL |
+| chosen | L'hai scelto tu |
+
+Per cambiarlo premi **Y** a schermo intero. L'immagine cambia mentre scorri l'elenco. Con sinistra e destra decidi per che cosa vale la scelta:
+
+- **This view only**: solo adesso, non salva niente.
+- **This screenshot**: solo questo file.
+- **All of this size**: tutti gli screenshot di questo core con queste dimensioni.
+
+Le scelte restano in `/media/fat/config/mistershots_timing.tsv`. **Auto** torna al timing automatico.
+
+## Nomi dei giochi
+
+Il core e il gioco vengono dalla cartella e dal nome che il MiSTer ha dato al file.
+
+| Screenshot | Nome mostrato |
+|---|---|
+| Giochi su cartuccia | Il nome del file del gioco |
+| Giochi su CD | Il nome del gioco, se fatti con MiSTer 20261203 o successivo; con le versioni precedenti sono raggruppati per data |
+| Arcade | Il nome breve del gioco, come se fosse un core |
+| File direttamente in `screenshots/` | Sotto **No core** |
+
+Puoi rinominare un file per dargli un titolo. Lascia la data davanti: `20261229_213000-Il mio gioco.png`.
+
+## Se qualcosa non va
+
+| Problema | Che cosa fare |
+|---|---|
+| "No raw screenshots on the SD card" | Fanne uno con **Shift sinistro + Win + Stamp** |
+| Mancano degli screenshot | Sono stati fatti senza Shift, oppure sono immagini a 31 kHz |
+| Sul CRT i colori sono giusti ma l'immagine è troppo larga o stretta | Premi Y a schermo intero e scegli la console |
+| L'immagine sul CRT non è centrata | **CRT H offset** e **CRT V offset** nel menu del MiSTer (F12) |
+| Torna al menu del MiSTer o non parte | Controlla che in `/media/fat/Scripts/MiSTerShots/` ci siano sia `mistershots` sia `MiSTerShots.rbf`. Il motivo è scritto in `/tmp/mistershots.log` finché non spegni |
+
+## Rimozione
+
+Elimina:
+
+```text
+/media/fat/Scripts/MiSTerShots.sh
+/media/fat/Scripts/MiSTerShots/
+/media/fat/config/mistershots_timing.tsv
+/media/fat/config/MiSTerShots.CFG
+```
+
+Gli ultimi due esistono solo se hai cambiato un'impostazione.
+
+## Che cosa è stato provato
+
+L'uscita HDMI, su hardware reale e con il software MiSTer standard. L'uscita CRT è stata controllata solo in simulazione: **non ancora su un vero CRT**, né con CRT e HDMI collegati insieme. Le segnalazioni sono benvenute.
+
+## Compilazione
+
+I comandi per compilare e provare il progetto sono nella [guida inglese](README.md#build).
+
+## Crediti
+
+Il core deriva da [Groovy_MiSTer](https://github.com/psakhis/Groovy_MiSTer) di **psakhis** (commit `109908c`): l'uscita video che cambia timing al volo, la memoria dell'immagine, i moduli audio e LZ4 sono opera sua. Il primo commit di questo repository contiene i suoi file intatti, così ogni modifica fatta qui si può vedere.
+
+Usa inoltre:
+
+- Il framework [MiSTer](https://github.com/MiSTer-devel) (`fpga/sys`) e `ddram.sv` di Alexey Melnikov (sorgelig) e dei collaboratori, indicati in ogni file.
+- `jtframe_resync` da [JTFRAME](https://github.com/jotego/jtframe) di Jose Tejada (jotego).
+- I caratteri [Spleen](https://github.com/fcambus/spleen) di Frederic Cambus, BSD 2-Clause.
+- [stb_image](https://github.com/nothings/stb) di Sean Barrett, pubblico dominio.
+
+Grazie a tutti loro.
+
+## Licenza
+
+GNU General Public License versione 3, vedi [LICENSE](LICENSE). Alcuni dei file originali sono sotto la versione 2 o successive ([fpga/LICENSE](fpga/LICENSE)) e mantengono il proprio avviso.
+
+Questo progetto non è affiliato a MiSTer-devel né a Groovy_MiSTer. Le immagini della guida sono screenshot di giochi che appartengono ai rispettivi proprietari; nessun gioco è incluso.
