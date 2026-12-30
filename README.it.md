@@ -67,14 +67,15 @@ Il core non manda mai più di quello che un monitor a 15 kHz può reggere, qualu
 
 ## Che cosa può mostrare
 
+Ogni screenshot raw si apre, qualunque sia la sua risoluzione.
+
 | Screenshot | Risultato |
 |---|---|
-| Console, portatili e arcade a 15 kHz, anche con larghezze insolite (Street Fighter è 384x224, il modo largo di Street Fighter III 496x224) | Mostrati, con le proporzioni dello schermo originale |
-| PC e altre immagini da 313 a 480 linee, fino a 640x480 o 720x400 | Mostrati in interlacciato a 15 kHz, non con il segnale originale |
-| Giochi europei (PAL) di SNES, Mega Drive e PlayStation | Mostrati a 60 Hz; scegli **Generic 50 Hz** nell'elenco del timing |
-| Più di 307200 pixel: Saturn 704x480, PAL 640x512, 800x600 | Esclusi: troppo grandi per il core |
-| Più larghi di 768 punti, come i giochi su tre schermi | Esclusi |
-| Fatti senza Shift | Esclusi: i pixel originali non ci sono più |
+| Fino a 1180x576, anche con larghezze insolite (Street Fighter è 384x224, il modo largo di Street Fighter III 496x224) | Mostrato pixel per pixel, con le proporzioni dello schermo originale |
+| Più grande, come 800x600 o 1024x768 | Mostrato intero ma rimpicciolito: un segnale a 15 kHz porta 576 linee. Il file non cambia |
+| Immagini di PC e computer nate per i 31 kHz | Mostrate a 15 kHz, in interlacciato quando hanno più di 250 linee (300 a 50 Hz) |
+| Giochi europei (PAL) | Mostrati a 50 Hz quando lo dicono le linee o il nome, come in `(Europe)`: SNES, Mega Drive, Mega CD, 32X, PlayStation, Saturn e N64. Per gli altri scegli **Generic 50 Hz** nell'elenco del timing |
+| Fatto senza Shift | Escluso: i pixel originali non ci sono più |
 
 ## Ruotare l'immagine
 
@@ -92,7 +93,7 @@ Un PNG contiene i pixel, non il segnale video. La galleria dice sempre da dove a
 |---|---|
 | measured | È scritto nel file che cosa stava inviando il core. Lo fanno solo alcune versioni modificate di MiSTer |
 | from table | Valori noti per SNES, NES, Mega Drive, Mega CD, 32X, Master System, PC Engine, Neo Geo, PlayStation, CPS-3 e i giochi CPS-1 e CPS-2 più conosciuti |
-| estimated | Ricavato dalle dimensioni dell'immagine: 60 Hz, oppure 50 Hz se ha le linee di un'immagine PAL |
+| estimated | Ricavato dalle dimensioni e dalla regione dell'immagine: 60 Hz, oppure 50 Hz se è PAL |
 | chosen | L'hai scelto tu |
 
 Se sul tuo CRT un'immagine è troppo larga o troppo stretta, premi **Y** a schermo intero e scegli con su e giù. L'immagine cambia subito.

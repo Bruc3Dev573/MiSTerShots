@@ -67,13 +67,14 @@ The core never sends more than a 15 kHz monitor can take, whatever the screensho
 
 ## What it can show
 
+Every raw screenshot opens, whatever its resolution.
+
 | Screenshot | Result |
 |---|---|
-| Consoles, handhelds and arcade games at 15 kHz, odd widths included (Street Fighter is 384x224, the wide mode of Street Fighter III 496x224) | Shown, in the shape of the original screen |
-| PC and other pictures with 313 to 480 lines, up to 640x480 or 720x400 | Shown interlaced at 15 kHz, not with their original signal |
-| European (PAL) games of SNES, Mega Drive and PlayStation | Shown at 60 Hz; choose **Generic 50 Hz** in the timing list |
-| More than 307200 pixels: Saturn 704x480, PAL 640x512, 800x600 | Left out: too large for the core |
-| Wider than 768 dots, such as the games on three screens | Left out |
+| Up to 1180x576, odd widths included (Street Fighter is 384x224, the wide mode of Street Fighter III 496x224) | Shown dot for dot, in the shape of the original screen |
+| Larger, such as 800x600 or 1024x768 | Shown whole but reduced: a 15 kHz signal carries 576 lines. The file does not change |
+| PC and computer pictures made for 31 kHz | Shown at 15 kHz, interlaced when they have more than 250 lines (300 at 50 Hz) |
+| European (PAL) games | Shown at 50 Hz when the lines or the name say so, as in `(Europe)`: SNES, Mega Drive, Mega CD, 32X, PlayStation, Saturn and N64. For the others choose **Generic 50 Hz** in the timing list |
 | Taken without Shift | Left out: the original pixels are gone |
 
 ## Rotate
@@ -92,7 +93,7 @@ A PNG holds the pixels, not the video signal. The gallery tells you where the ti
 |---|---|
 | measured | The file says what the core was sending. Only some modified versions of MiSTer write it |
 | from table | Known values for SNES, NES, Mega Drive, Mega CD, 32X, Master System, PC Engine, Neo Geo, PlayStation, CPS-3 and the best known CPS-1 and CPS-2 games |
-| estimated | Worked out from the size of the picture: 60 Hz, or 50 Hz when it has the lines of a PAL one |
+| estimated | Worked out from the size and the region of the picture: 60 Hz, or 50 Hz for a PAL one |
 | chosen | Your choice |
 
 If a picture looks too wide or too narrow on your CRT, press **Y** in full screen and choose with up and down. The picture changes at once.
