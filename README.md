@@ -37,7 +37,7 @@ Without Shift, MiSTer saves the picture scaled to the video output. Those files 
 | Button (SNES names) | Gallery | Full screen |
 |---|---|---|
 | D-pad | choose, hold to scroll | left / right: previous / next |
-| A | open | |
+| A | open | rotate |
 | B | back | back |
 | L / R | previous / next core; in a game, page | previous / next |
 | Y | search | timing |
@@ -57,15 +57,23 @@ If a button does something unexpected, open the MiSTer menu (F12) and use **Defi
 
 MiSTerShots follows your `MiSTer.ini`; there is nothing to set for it.
 
-**CRT.** The analog output gets a 15 kHz signal made for each screenshot: its lines, its width, its refresh rate. If the picture is off centre, open the MiSTer menu (F12) and adjust **CRT H offset** and **CRT V offset**. They move the picture as far as the borders of that signal allow.
+**CRT.** The analog output gets a 15 kHz signal made for each screenshot: its lines, its width, its refresh rate. If the picture is off centre, open the MiSTer menu (F12) and adjust **CRT H offset** and **CRT V offset**. They move the picture as far as the borders of that signal allow. They do nothing on HDMI, where the scaler places the picture.
 
-**HDMI.** The MiSTer scaler enlarges the picture, with your usual filters. **Aspect ratio** and **Scale** are in the MiSTer menu (F12). Handheld games keep the shape of their own screen, everything else is 4:3.
+**HDMI.** The MiSTer scaler enlarges the picture, with your usual filters. **HDMI aspect** and **HDMI scale** are in the MiSTer menu (F12). Handheld games keep the shape of their own screen, everything else is 4:3.
 
 **Both together.** Each output shows the same screenshot at the same time: the CRT directly, HDMI through the scaler. With `vga_scaler=1` the analog output is scaled as well and does not carry the original timing.
 
 Screenshots of 31 kHz games and computers cannot be shown: the core refuses any signal a 15 kHz monitor could not take.
 
+## Rotate
+
+Vertical arcade games can be saved lying on their side. Press **A** in full screen to turn the picture by 90 degrees; press it again for the other directions. The choice is kept for that game and your files stay as they are.
+
+On HDMI the picture stands upright between two black bars. A normal CRT does not have enough lines for most of these pictures, so they are shown interlaced and may flicker. If your CRT is mounted vertically, leave them as they are.
+
 ## Timing
+
+**You normally do not need this: leave it on Auto.** The timing is the shape of the video signal a console sent to the television. It decides how wide the picture is on a CRT, where it sits and how many times per second it is drawn. On HDMI you will not see a difference.
 
 A PNG holds the pixels, not the video signal. The gallery tells you where the timing on the screen comes from:
 
@@ -76,13 +84,26 @@ A PNG holds the pixels, not the video signal. The gallery tells you where the ti
 | estimated | Worked out from the size of the picture: 60 Hz, or 50 Hz when it has the lines of a PAL one |
 | chosen | Your choice |
 
-To change it, press **Y** in full screen. The picture changes while you scroll the list. Left and right choose what the choice is for:
+If a picture looks too wide or too narrow on your CRT, press **Y** in full screen and choose with up and down. The picture changes at once.
 
-- **This view only**: nothing is saved.
+| Entry | Choose it when |
+|---|---|
+| Auto | Always, unless something looks wrong. It says which console it picked |
+| SNES / NES, Mega Drive, PC Engine, Neo Geo, CPS-3, PlayStation | The game comes from that machine and Auto did not recognise it |
+| Generic 60 Hz | Any other machine, American or Japanese |
+| Generic 50 Hz | Any other machine, European (PAL) |
+
+Entries that do not fit the picture are greyed out.
+
+Then **Save it for** asks which screenshots the choice is for. Change it with left and right:
+
+- **All SNES 512x224** (the name and size of yours): every screenshot of that core with that size.
 - **This screenshot**: only this file.
-- **All of this size**: every screenshot of this core with this size.
+- **Don't save**: just to try.
 
-Choices are kept in `/media/fat/config/mistershots_timing.tsv`. **Auto** goes back to the automatic timing.
+**A** confirms, **B** cancels.
+
+These choices and the rotations are kept in `/media/fat/config/mistershots_timing.tsv`.
 
 ## Game names
 
@@ -104,6 +125,7 @@ You can rename a file to give it a title. Keep the date in front: `20261229_2130
 | "No raw screenshots on the SD card" | Take one with **Left Shift + Win + Print Screen** |
 | Some screenshots are missing | They were taken without Shift, or are 31 kHz pictures |
 | Colours are fine but the picture is too wide or too narrow on the CRT | Press Y in full screen and choose the console |
+| The picture lies on its side | Press A in full screen |
 | The CRT picture is off centre | **CRT H offset** and **CRT V offset** in the MiSTer menu (F12) |
 | It returns to the MiSTer menu or does not start | Check that `/media/fat/Scripts/MiSTerShots/` has both `mistershots` and `MiSTerShots.rbf`. The reason is in `/tmp/mistershots.log` until you switch off |
 
