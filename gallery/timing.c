@@ -51,6 +51,17 @@ static int centred(Mode *m, int w, int h, int hz, int htotal, int vtotal, int in
 	return mode_valid(m);
 }
 
+// A picture turned on its side, 3:4 on a 4:3 screen: its width follows from the
+// lines it takes. Up to 256 lines fit a frame of 262, as arcades did.
+int turned_mode(int profile, int w, int h, Mode *m)
+{
+	int pal = profile == P_50, k = h > (pal ? 300 : 256) ? 2 : 1, lines = (pal ? 288 : 240) * k;
+	if ((profile != P_60 && !pal) || (k == 2 && h > lines)) return 0;
+	double line = pal ? 15625 : 15734.27;
+	int total = (int)lround(w / (47.7e-6 * h / lines * 9 / 16) / line);
+	return centred(m, w, h, (int)lround(total * line), total, (pal ? 312 : 262) * k + k - 1, k == 2);
+}
+
 // Unknown source: the picture gets the width a 320-dot console has.
 static int estimate(Mode *m, int w, int h, int pal)
 {
@@ -98,7 +109,7 @@ int profile_mode(int profile, int w, int h, Mode *m)
 
 static int starts(const char *s, const char *prefix) { return !strncasecmp(s, prefix, strlen(prefix)); }
 
-static int core_profile(const char *core)
+int core_profile(const char *core)
 {
 	static const struct { const char *prefix; int profile; } known[] = {
 		{ "SNES", P_SNES }, { "NES", P_SNES }, { "MegaDrive", P_MD }, { "Genesis", P_MD }, { "MegaCD", P_MD },

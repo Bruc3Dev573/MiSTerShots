@@ -20,6 +20,8 @@ Pll mode_pll(const Mode *m);
 
 // 0 when the picture does not fit
 int profile_mode(int profile, int w, int h, Mode *m);
+int turned_mode(int profile, int w, int h, Mode *m); // the generic ones, for a picture on its side
+int core_profile(const char *core); // P_AUTO when unknown
 int measured_mode(const char *text, int w, int h, Mode *m);
 // where the raster comes from; FROM_NOWHERE when the core cannot show it
 int auto_mode(const char *core, const char *measured, int w, int h, Mode *m);
