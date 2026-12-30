@@ -163,7 +163,7 @@ always_ff @(posedge clk) begin
 
         CHECK: begin
             if (clock_hz >= clock_min && clock_hz <= clock_max &&
-                h_total < 18'd1024 && pixels != 0 && pixels <= 32'd307200 &&
+                h_total < 18'd1600 && pixels != 0 && pixels <= 32'd679680 && // 1180 x 576
                 h_fp != 0 && h_sync != 0 && h_bp != 0 &&
                 v_fp != 0 && v_sync != 0 && v_bp != 0 && ce_pix >= 8'd4) begin
                 take <= 1'b1;

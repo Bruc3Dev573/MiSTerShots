@@ -1739,7 +1739,7 @@ crt_offset crt_offset
  .h_offset(hoffset),
  .v_offset(voffset)
 );
-jtframe_resync jtframe_resync
+jtframe_resync #(.CNTW(11)) jtframe_resync // lines up to 1600 dots
 (
  .clk(clk_sys),
  .pxl_cen(ce_pix),
@@ -1768,7 +1768,7 @@ wire [7:0] hsize_r = r_core;
 wire [7:0] hsize_g = g_core;
 wire [7:0] hsize_b = b_core;
 
-video_mixer #(640, 0, 1) video_mixer(
+video_mixer #(1200, 0, 1) video_mixer(
  .CLK_VIDEO(CLK_VIDEO),
  .CE_PIXEL(CE_PIXEL),
  .ce_pix(ce_pix),

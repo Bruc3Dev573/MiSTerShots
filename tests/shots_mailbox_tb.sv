@@ -88,6 +88,24 @@ initial begin
     if (took) $fatal(1, "31 kHz taken");
     frame;
     if (status[15:0] != 703 || !status[16]) $fatal(1, "31 kHz not reported as rejected");
+
+    request(16'd704, 1, 0, 32'd15093750); // 720x576 interlaced
+    ram[17] = {16'd108, 16'd71, 16'd67, 16'd720};
+    ram[18] = {16'd38, 16'd6, 16'd5, 16'd576};
+    ram[20][40] = 1;
+    frame;
+    if (!took || !timed || h_active != 720 || v_active != 576 || !interlaced) $fatal(1, "720x576 not taken");
+    request(16'd707, 1, 0, 32'd24718750); // the widest
+    ram[17] = {16'd176, 16'd116, 16'd110, 16'd1180};
+    ram[18] = {16'd38, 16'd6, 16'd5, 16'd576};
+    frame;
+    if (!took || !timed) $fatal(1, "1180x576 not taken");
+    request(16'd708, 1, 0, 32'd24718750);
+    ram[17] = {16'd176, 16'd116, 16'd110, 16'd1180};
+    ram[18] = {16'd38, 16'd6, 16'd5, 16'd600};
+    frame;
+    if (took) $fatal(1, "1180x600 taken");
+
     request(16'd705, 1, 0, 32'd10738636);
     ram[17][31:16] = 0; // no front porch
     frame;
