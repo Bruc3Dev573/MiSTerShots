@@ -772,6 +772,7 @@ reg  PoC_test2 = 1'b0;
 reg [27:0] picture_offset = 28'd0;
 reg  [7:0] picture_arx = 8'd0, picture_ary = 8'd0; // 0: 4:3
 reg mail_mode = 1'b0; // the picture and its timing come from the gallery program
+reg [16:0] pll_settle = 17'd0; // clocks left before the memory is read on a new pixel clock
 reg frameskip_end_pending = 1'b0;
 reg frameskip_line_pending = 1'b0;
 
@@ -948,7 +949,20 @@ always @(posedge clk_sys) begin
            vram_active <= cmd_init || mail_mode;
            if (!cmd_init && !mail_mode) begin
              state <= S_Defaults;
+           end else if (pll_settle != 0) begin
+             pll_settle <= pll_settle - 1'd1;
+             vram_reset <= 1'b1;
            end else if (!ddr_busy && !mail_busy) begin
+             if (mail_mode && !vram_synced && vblank_core) begin // ran out of pixels: queue the picture again from its start
+               vram_reset              <= 1'b1;
+               vga_soft_reset          <= PoC_interlaced; // for the field to match
+               vga_frameskip           <= 1'b0;
+               PoC_frame_vram          <= 24'd0;
+               PoC_subframe_px_vram    <= 24'd0;
+               PoC_subframe_bl_vram    <= 16'd0;
+               PoC_subframe_vram_bytes <= 28'd0;
+               PoC_frame_rgb_offset    <= 2'd0;
+             end else
              if (mail_mode && PoC_frame_vram == 0 && PoC_subframe_px_vram == 0) begin
                PoC_frame_ddr <= vga_frame + 1'b1;
                PoC_subframe_px_ddr <= PoC_H * PoC_V;
@@ -1251,6 +1265,7 @@ always @(posedge clk_sys) begin
            auto_blit_lz4              <= 1'b0;             
            req_modeline               <= ~new_modeline;                                 
            new_vmode                  <= ~new_vmode;                                                                       
+           pll_settle                 <= 17'h1FFFF; // about 1.3 ms, with the raster held in blanking
            state                      <= S_Dispatcher;                                                                       
          end     
          

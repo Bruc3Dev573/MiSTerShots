@@ -1,6 +1,6 @@
 
  // Psakhis video module with vram
- // Modified for MiSTerShots in 2026: wider porches, registered totals and FIFO reset
+ // Modified for MiSTerShots in 2026: wider porches, registered totals and FIFO reset, black when out of pixels
 
 `timescale 1ns / 1ps
 
@@ -82,7 +82,7 @@ module vga (
   
 );
                                 
-parameter R_NO_VRAM = 8'hFF;
+parameter R_NO_VRAM = 8'h00;
 parameter G_NO_VRAM = 8'h00;
 parameter B_NO_VRAM = 8'h00;
 
