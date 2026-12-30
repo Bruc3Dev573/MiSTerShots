@@ -15,7 +15,7 @@ A gallery for the screenshots on your MiSTer. Browse them with the pad, by core 
 You need a MiSTer (DE10-Nano) and a pad or a keyboard. No SDRAM needed.
 
 1. Download the zip from [Releases](../../releases).
-2. Copy its `Scripts` folder to the root of the SD card and let it merge with the one already there. You end up with:
+2. Open the `Scripts` folder of the zip and copy the two items inside it, `MiSTerShots.sh` and the `MiSTerShots` folder, into the `Scripts` folder of the SD card. You end up with:
 
    ```text
    /media/fat/Scripts/MiSTerShots.sh
@@ -24,7 +24,9 @@ You need a MiSTer (DE10-Nano) and a pad or a keyboard. No SDRAM needed.
 
 3. On the MiSTer, open **Scripts** and run **MiSTerShots**.
 
-To update, copy the new files over the old ones.
+Your other scripts are not touched. **On a Mac do not drag the whole `Scripts` folder onto the card:** the Finder offers to *replace* the one already there, and that would delete your scripts.
+
+To update, do the same and let the new files replace the old ones.
 
 ## Take screenshots it can show
 

@@ -15,7 +15,7 @@ Una galleria per gli screenshot del tuo MiSTer. Li sfogli con il pad, per core e
 Servono un MiSTer (DE10-Nano) e un pad o una tastiera. La SDRAM non serve.
 
 1. Scarica lo zip dalla pagina [Releases](../../releases).
-2. Copia la sua cartella `Scripts` nella radice della scheda SD, unendola a quella che c'è già. Il risultato è:
+2. Apri la cartella `Scripts` dello zip e copia i due elementi che contiene, `MiSTerShots.sh` e la cartella `MiSTerShots`, dentro la cartella `Scripts` della scheda SD. Il risultato è:
 
    ```text
    /media/fat/Scripts/MiSTerShots.sh
@@ -24,7 +24,9 @@ Servono un MiSTer (DE10-Nano) e un pad o una tastiera. La SDRAM non serve.
 
 3. Sul MiSTer apri **Scripts** e avvia **MiSTerShots**.
 
-Per aggiornare, copia i file nuovi sopra quelli vecchi.
+I tuoi altri script non vengono toccati. **Su Mac non trascinare l'intera cartella `Scripts` sulla scheda:** il Finder propone di *sostituire* quella che c'è già, e così cancelleresti i tuoi script.
+
+Per aggiornare fai la stessa cosa e lascia che i file nuovi sostituiscano i vecchi.
 
 ## Fare screenshot che la galleria può mostrare
 
