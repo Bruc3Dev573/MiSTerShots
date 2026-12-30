@@ -1,5 +1,6 @@
 // Rasters for the pictures: what Main measured, what the core is known to
 // send, or an estimate from the size.
+#define _GNU_SOURCE
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -24,7 +25,7 @@ int mode_same(const Mode *a, const Mode *b)
 int mode_valid(const Mode *m)
 {
 	int total = mode_htotal(m);
-	return m->h > 0 && m->v > 0 && m->h * m->v <= 307200 && total < 1024 &&
+	return m->h > 0 && m->v > 0 && m->h <= PICTURE_W && m->v <= PICTURE_H && total < 1600 && m->hz <= 25000000 &&
 		m->hfp > 0 && m->hs > 0 && m->hbp > 0 && m->vfp > 0 && m->vs > 0 && m->vbp > 0 &&
 		m->hz >= total * 14000 && m->hz <= total * 17000;
 }
@@ -52,13 +53,15 @@ static int centred(Mode *m, int w, int h, int hz, int htotal, int vtotal, int in
 }
 
 // A picture turned on its side, 3:4 on a 4:3 screen: its width follows from the
-// lines it takes. Up to 256 lines fit a frame of 262, as arcades did.
+// lines it takes, as far as the clock goes. Up to 256 lines fit a frame of 262,
+// as arcades did.
 int turned_mode(int profile, int w, int h, Mode *m)
 {
 	int pal = profile == P_50, k = h > (pal ? 300 : 256) ? 2 : 1, lines = (pal ? 288 : 240) * k;
 	if ((profile != P_60 && !pal) || (k == 2 && h > lines)) return 0;
 	double line = pal ? 15625 : 15734.27;
-	int total = (int)lround(w / (47.7e-6 * h / lines * 9 / 16) / line);
+	int total = (int)lround(w / (47.7e-6 * h / lines * 9 / 16) / line), most = (int)(24.95e6 / line);
+	if (total > most) total = most;
 	return centred(m, w, h, (int)lround(total * line), total, (pal ? 312 : 262) * k + k - 1, k == 2);
 }
 
@@ -76,17 +79,17 @@ const char *const profile_names[PROFILES] = {
 	"Auto", "SNES / NES", "Mega Drive", "PC Engine", "Neo Geo", "CPS-1 / 2", "CPS-3", "PlayStation", "Generic 60 Hz", "Generic 50 Hz",
 };
 
-int profile_mode(int profile, int w, int h, Mode *m)
+int profile_mode(int profile, int w, int h, int pal, Mode *m)
 {
-	int il = h > 256;
+	int il = h > (pal ? 300 : 256);
 	switch (profile) {
 	case P_SNES:
-		if (w <= 300) return centred(m, w, h, 5369318, 341, il ? 525 : 262, il);
-		if (w >= 480 && w <= 540) return centred(m, w, h, 10738636, 682, il ? 525 : 262, il);
+		if (w <= 300) return centred(m, w, h, pal ? 5320342 : 5369318, 341, pal ? il ? 625 : 312 : il ? 525 : 262, il);
+		if (w >= 480 && w <= 540) return centred(m, w, h, pal ? 10640684 : 10738636, 682, pal ? il ? 625 : 312 : il ? 525 : 262, il);
 		return 0;
-	case P_MD: // the line is 3420 clocks of 53.693175 MHz
-		if (w <= 300) return centred(m, w, h, 5369318, 342, il ? 525 : 262, il);
-		if (w <= 350) return centred(m, w, h, 6703797, 427, il ? 525 : 262, il);
+	case P_MD: // the line is 3420 clocks of 53.693175 MHz, 53.203424 in Europe
+		if (w <= 300) return centred(m, w, h, pal ? 5320342 : 5369318, 342, pal ? il ? 625 : 313 : il ? 525 : 262, il);
+		if (w <= 350) return centred(m, w, h, pal ? 6642650 : 6703797, 427, pal ? il ? 625 : 313 : il ? 525 : 262, il);
 		return 0;
 	case P_PCE:
 		if (w <= 300) return centred(m, w, h, 5369318, 341, 263, 0) && !il;
@@ -99,9 +102,10 @@ int profile_mode(int profile, int w, int h, Mode *m)
 		return w == 384 && h == 224 && centred(m, w, h, 8000000, 512, 262, 0);
 	case P_CPS3:
 		return w >= 370 && w <= 500 && !il && centred(m, w, h, 8590900, 546, 264, 0);
-	case P_PSX: { // 3413 clocks of 53.693175 MHz, divided by the mode
+	case P_PSX: { // 3413 clocks of 53.693175 MHz, 3406 of 53.203425 in Europe, divided by the mode
 		int d = w <= 280 ? 10 : w <= 340 ? 8 : w <= 400 ? 7 : w <= 540 ? 5 : 4;
-		return centred(m, w, h, (int)lround(53693175.0 / d), (int)lround(3413.0 / d), il ? 525 : 263, il);
+		return centred(m, w, h, (int)lround((pal ? 53203425.0 : 53693175.0) / d), (int)lround((pal ? 3406.0 : 3413.0) / d),
+			pal ? il ? 625 : 314 : il ? 525 : 263, il);
 	}
 	case P_60: return h <= 480 && estimate(m, w, h, 0);
 	case P_50: return estimate(m, w, h, 1);
@@ -129,6 +133,34 @@ int core_profile(const char *core)
 	return P_AUTO;
 }
 
+// Whether the game ran at 50 Hz: by its lines, or by the region in its name for
+// the cores that follow the game's own.
+int pal_game(const char *core, const char *title, int h)
+{
+	static const char *const cores[] = { "SNES", "MegaDrive", "Genesis", "MegaCD", "S32X", "PSX", "Saturn", "N64" };
+	static const char *const regions[] = { "(Europe", "(PAL", "(E)", "(Germany", "(France", "(Spain", "(Italy", "(UK", "(Australia",
+		"(Sweden", "(Netherlands", "(Scandinavia" };
+	int p = core_profile(core), follows = 0;
+	if (h > 480 || (p == P_PSX && h > 240 && h <= 300) || (p == P_MD && (h == 240 || h == 480))) return 1;
+	for (size_t i = 0; i < sizeof cores / sizeof *cores; i++) follows |= starts(core, cores[i]);
+	if (!follows || strcasestr(title, "USA") || strcasestr(title, "(Japan") || strcasestr(title, "(World")) return 0;
+	for (size_t i = 0; i < sizeof regions / sizeof *regions; i++) if (strcasestr(title, regions[i])) return 1;
+	return 0;
+}
+
+// The number after a key of the PNG's "MiSTer" text, 0 without it.
+static double number(const char *text, const char *key)
+{
+	double v = 0;
+	for (const char *p = text; p && *p; p = strchr(p, ' ')) {
+		while (*p == ' ') p++;
+		if (starts(p, key)) sscanf(p + strlen(key), "%lf", &v);
+	}
+	return v;
+}
+
+int measured_size(const char *text, int w, int h) { return number(text, "width=") == w && number(text, "height=") == h; }
+
 // The raster Main measured while the game ran, from the PNG's "MiSTer" text:
 // htime, vtime and ptime count 100 MHz ticks (line, field, active part of the
 // line), ctime video clocks over that part, de_h video clocks from the end of
@@ -136,20 +168,10 @@ int core_profile(const char *core)
 // sync and the first line. The sync widths are not measured: 4.7 us, 3 lines.
 int measured_mode(const char *text, int w, int h, Mode *m)
 {
-	double v[7] = { 0 };
-	static const char *const keys[7] = { "width=", "height=", "interlaced=", "htime=", "vtime=", "ptime=", "ctime=" };
-	double de_h = 0, de_v = 0;
-	char padded[320];
-	snprintf(padded, sizeof padded, " %s", text);
-	for (char *p = padded; (p = strchr(p, ' ')); ) {
-		p++;
-		for (int i = 0; i < 7; i++) if (starts(p, keys[i])) sscanf(p + strlen(keys[i]), "%lf", &v[i]);
-		if (starts(p, "de_h=")) sscanf(p + 5, "%lf", &de_h);
-		if (starts(p, "de_v=")) sscanf(p + 5, "%lf", &de_v);
-	}
-	double htime = v[3], vtime = v[4], ptime = v[5], ctime = v[6];
-	if (v[0] != w || v[1] != h || htime <= 0 || vtime <= 0 || ptime <= 0) return 0;
-	int il = v[2] != 0, k = il ? 2 : 1;
+	double htime = number(text, "htime="), vtime = number(text, "vtime="), ptime = number(text, "ptime="), ctime = number(text, "ctime=");
+	double de_h = number(text, "de_h="), de_v = number(text, "de_v=");
+	if (!measured_size(text, w, h) || htime <= 0 || vtime <= 0 || ptime <= 0) return 0;
+	int il = number(text, "interlaced=") != 0, k = il ? 2 : 1;
 	int htotal = (int)lround(w * htime / ptime);
 	double field = vtime / htime, lines = il ? round(field * 2) / 2 : round(field);
 	int vtotal = il ? 2 * (int)field + 1 : (int)lines;
@@ -168,14 +190,13 @@ int measured_mode(const char *text, int w, int h, Mode *m)
 	return mode_valid(m);
 }
 
-int auto_mode(const char *core, const char *measured, int w, int h, Mode *m)
+int auto_mode(const char *core, const char *measured, int w, int h, int pal, Mode *m)
 {
 	if (measured && measured_mode(measured, w, h, m)) return FROM_MEASURE;
 	int p = core_profile(core);
-	if (p != P_AUTO && profile_mode(p, w, h, m)) return FROM_TABLE;
-	if (h <= 256 || (h > 312 && h <= 480)) { if (profile_mode(P_60, w, h, m)) return FROM_ESTIMATE; }
-	if (profile_mode(P_50, w, h, m)) return FROM_ESTIMATE;
-	return FROM_NOWHERE;
+	if (p != P_AUTO && profile_mode(p, w, h, pal, m)) return FROM_TABLE;
+	if (!pal && (h <= 256 || (h > 312 && h <= 480)) && profile_mode(P_60, w, h, 0, m)) return FROM_ESTIMATE;
+	return profile_mode(P_50, w, h, 1, m) ? FROM_ESTIMATE : FROM_NOWHERE;
 }
 
 // The core's PLL: 50 MHz * M / C is the clock, divided by ce for the dots.

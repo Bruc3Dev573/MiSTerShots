@@ -24,7 +24,7 @@ enum { BG = 0x121216, FG = 0xECE8DC, MUTED = 0x9E9A92, DIM = 0x5C5A58, ACCENT = 
 enum { B_RIGHT = 1, B_LEFT = 2, B_DOWN = 4, B_UP = 8, B_OPEN = 16, B_BACK = 32, B_TIMING = 64, B_MENU = 128, B_PREV = 256, B_NEXT = 512,
 	B_ARROWS = B_RIGHT | B_LEFT | B_DOWN | B_UP };
 enum { THUMB_W = 132, THUMB_H = 50, COLS = 4, ROWS = 3, PAGE = COLS * ROWS, THUMBS_KEPT = 400 };
-enum { PICTURE_MAX = 307200 * 3 };
+enum { PICTURE_MAX = PICTURE_W * PICTURE_H * 3 };
 
 static const char *shots_dir = "/media/fat/screenshots";
 static const char *settings_path = "/media/fat/config/mistershots_timing.tsv";
@@ -52,7 +52,7 @@ static uint8_t back[PICTURE_MAX]; // the picture being drawn
 static uint16_t request;
 
 #ifndef HOST
-enum { PICTURE = 0xF8, BUFFER = 0x100000 };
+enum { PICTURE = 0xF8, BUFFER = 0x400000 };
 static volatile uint8_t *core;
 static int next_buffer;
 
@@ -97,7 +97,7 @@ static int core_start(void)
 		sleep(1);
 	}
 	int f = open("/dev/mem", O_RDWR | O_SYNC);
-	void *p = f < 0 ? MAP_FAILED : mmap(0, 0x200000, PROT_READ | PROT_WRITE, MAP_SHARED, f, 0x30000000);
+	void *p = f < 0 ? MAP_FAILED : mmap(0, 2 * BUFFER, PROT_READ | PROT_WRITE, MAP_SHARED, f, 0x30000000);
 	if (p == MAP_FAILED) { perror("/dev/mem"); return 0; }
 	close(f);
 	core = p;
@@ -180,7 +180,7 @@ typedef struct {
 typedef struct { char *core, *title; int *shot, count, dated; } Group;
 
 static Shot *shots;
-static int shot_count, left_scaled, left_large; // shown, and left out
+static int shot_count, left_out; // shown, and not raw
 static Group *groups;
 static int group_count;
 
@@ -196,15 +196,14 @@ static const char *nice_date(const char *d)
 	return out;
 }
 
-// A capture at the video output's size is not the core's pixels. Main's text
-// tells for sure; without it only the size can.
+// Main's text tells a raw picture from one at the video output's size; without
+// it only the size can, and the PC core alone draws as large as an output.
 static int raw_size(const char *core, int w, int h, const char *measured)
 {
-	if (w < 64 || h < 64 || w * h * 3 > PICTURE_MAX || w > 768) return 0;
-	if (measured) { Mode m; return measured_mode(measured, w, h, &m); }
-	if (h <= 312) return 1;
-	if (!*core) return 0;
-	return h <= 576 && (w == 320 || w == 352 || w == 368 || w == 384 || w == 512 || w == 640 || w == 704 || w == 720);
+	if (w < 64 || h < 64 || w > 4096 || h > 4096) return 0;
+	if (measured) return measured_size(measured, w, h);
+	if (h < 720 && w <= PICTURE_W) return 1;
+	return !strcmp(core, "ao486") && ((w == 1024 && h == 768) || (w == 1152 && h == 864) || (w == 1280 && h == 1024) || (w == 1600 && h == 1200));
 }
 
 static void add_shot(const char *path, const char *core, const char *file)
@@ -223,7 +222,7 @@ static void add_shot(const char *path, const char *core, const char *file)
 	if (!memcmp(head + 37, "tEXtMiSTer", 11) && len < 400 && 41 + len <= n)
 		measured = strndup((char *)head + 48, len - 7);
 	if (!raw_size(core, w, h, measured)) {
-		if (h >= 720 || w >= 1024 || !*core) left_scaled++; else left_large++;
+		left_out++;
 		printf("left out: %s %dx%d\n", path, w, h);
 		free(measured);
 		return;
@@ -307,7 +306,36 @@ static pthread_cond_t work = PTHREAD_COND_INITIALIZER;
 static int wanted[64], wanted_count, thumbs_kept, thumbs_new;
 static unsigned tick;
 
-// The picture after the turn, w x h.
+// Averages a row or column of bytes, step apart, down to fewer.
+static void shrink(uint8_t *p, int from, int to, int step)
+{
+	float ratio = (float)from / to;
+	for (int i = 0; i < to; i++) {
+		float a = i * ratio, b = a + ratio, sum = 0;
+		for (int j = (int)a; j < b && j < from; j++) sum += p[j * step] * ((b < j + 1 ? b : j + 1) - (a > j ? a : j));
+		p[i * step] = (uint8_t)(sum / ratio + 0.5f);
+	}
+}
+
+// Only a picture too large for the signal is made smaller.
+static uint8_t *fit(uint8_t *p, int *w, int *h)
+{
+	int pitch = *w * 3;
+	if (*h > PICTURE_H) {
+		for (int x = 0; x < pitch; x++) shrink(p + x, *h, PICTURE_H, pitch);
+		*h = PICTURE_H;
+	}
+	if (*w > PICTURE_W) {
+		for (int y = 0; y < *h; y++) {
+			for (int c = 0; c < 3; c++) shrink(p + y * pitch + c, *w, PICTURE_W, 3);
+			memmove(p + y * PICTURE_W * 3, p + y * pitch, PICTURE_W * 3);
+		}
+		*w = PICTURE_W;
+	}
+	return p;
+}
+
+// The picture as it is shown, turned and w x h.
 static uint8_t *load(const Shot *s, int turn, int *w, int *h)
 {
 	char full[1024];
@@ -315,7 +343,8 @@ static uint8_t *load(const Shot *s, int turn, int *w, int *h)
 	snprintf(full, sizeof full, "%s/%s", shots_dir, s->path);
 	uint8_t *p = stbi_load(full, w, h, &n, 3);
 	if (p && (*w != s->w || *h != s->h)) { stbi_image_free(p); return 0; }
-	if (!p || !turn) return p;
+	if (!p) return 0;
+	if (!turn) return fit(p, w, h);
 	int sw = *w, sh = *h;
 	uint8_t *out = malloc((size_t)(sw * sh * 3)), *q = out;
 	if (turn & 1) { *w = sh; *h = sw; }
@@ -324,7 +353,7 @@ static uint8_t *load(const Shot *s, int turn, int *w, int *h)
 		memcpy(q, p + i * 3, 3);
 	}
 	stbi_image_free(p);
-	return out;
+	return out ? fit(out, w, h) : 0;
 }
 
 // Their dots are square.
@@ -425,19 +454,25 @@ static int cover(const Group *g)
 
 // ----------------------------------------------------------------- drawing
 
-static int W, H, SX; // the picture in back; a drawing dot is SX dots wide
-static int LW;       // width in drawing dots
+static int W, H, SX, SY; // the picture in back; a drawing dot is SX x SY of its dots
+static int LW, LH;       // its size in drawing dots
 
-static void surface(int w, int h) { W = w; H = h; SX = w >= 480 ? 2 : 1; LW = w / SX; }
+static void surface(int w, int h)
+{
+	W = w; H = h;
+	SX = w >= 960 ? 4 : w >= 480 ? 2 : 1;
+	SY = h >= 400 ? 2 : 1;
+	LW = w / SX; LH = h / SY;
+}
 
 static void box(int x, int y, int w, int h, int color)
 {
 	if (x < 0) { w += x; x = 0; }
 	if (y < 0) { h += y; y = 0; }
 	if (x + w > LW) w = LW - x;
-	if (y + h > H) h = H - y;
-	for (int j = 0; j < h; j++) {
-		uint8_t *p = back + ((y + j) * W + x * SX) * 3;
+	if (y + h > LH) h = LH - y;
+	for (int j = 0; j < h * SY; j++) {
+		uint8_t *p = back + ((y * SY + j) * W + x * SX) * 3;
 		for (int i = 0; i < w * SX; i++, p += 3) { p[0] = (uint8_t)color; p[1] = (uint8_t)(color >> 8); p[2] = (uint8_t)(color >> 16); }
 	}
 }
@@ -549,16 +584,16 @@ static void save_choices(void)
 	if (fclose(f) || !ok || rename(temporary, settings_path)) perror(settings_path);
 }
 
-// The size after the turn.
-static int wide(const Shot *s) { return s->turn & 1 ? s->h : s->w; }
-static int high(const Shot *s) { return s->turn & 1 ? s->w : s->h; }
-
 static const char *size_name(const Shot *s)
 {
 	static char name[300];
-	snprintf(name, sizeof name, "%s %dx%d", s->core, wide(s), high(s));
+	snprintf(name, sizeof name, "%s %dx%d", s->core, s->turn & 1 ? s->h : s->w, s->turn & 1 ? s->w : s->h);
 	return name;
 }
+
+// The size on the screen.
+static int wide(const Shot *s) { int w = s->turn & 1 ? s->h : s->w; return w < PICTURE_W ? w : PICTURE_W; }
+static int high(const Shot *s) { int h = s->turn & 1 ? s->w : s->h; return h < PICTURE_H ? h : PICTURE_H; }
 
 static int saved_profile(const Shot *s)
 {
@@ -570,10 +605,13 @@ static int saved_profile(const Shot *s)
 // The raster of one entry of the timing list; FROM_NOWHERE when it cannot be.
 static int entry_mode(const Shot *s, int profile, Mode *m)
 {
-	int w = wide(s), h = high(s);
-	if (profile == P_AUTO && !(s->turn & 1)) return auto_mode(s->core, s->measured, w, h, m);
-	if (profile == P_AUTO) return turned_mode(P_60, w, h, m) || turned_mode(P_50, w, h, m) ? FROM_ESTIMATE : FROM_NOWHERE;
-	return (s->turn & 1 ? turned_mode(profile, w, h, m) : profile_mode(profile, w, h, m)) ? FROM_USER : FROM_NOWHERE;
+	int w = wide(s), h = high(s), pal = !handheld(s->core) && pal_game(s->core, s->title, h);
+	if (s->turn & 1) {
+		if (profile != P_AUTO) return turned_mode(profile, w, h, m) ? FROM_USER : FROM_NOWHERE;
+		return turned_mode(P_60, w, h, m) || turned_mode(P_50, w, h, m) ? FROM_ESTIMATE : FROM_NOWHERE;
+	}
+	if (profile == P_AUTO) return auto_mode(s->core, s->measured, w, h, pal, m);
+	return profile_mode(profile, w, h, pal, m) ? FROM_USER : FROM_NOWHERE;
 }
 
 static int shot_mode(const Shot *s, int profile, Mode *m)
@@ -601,22 +639,13 @@ static const char *game_name(const Shot *s)
 	return name;
 }
 
-static int can_turn(const Shot *s, int turn)
-{
-	Shot t = *s;
-	Mode m;
-	t.turn = turn;
-	return entry_mode(&t, P_AUTO, &m) != FROM_NOWHERE;
-}
-
 static void turn_game(const Shot *s)
 {
-	int turn = s->turn;
+	int turn = (s->turn + 1) & 3;
 	char *game = strdup(game_name(s));
-	do turn = (turn + 1) & 3; while (!can_turn(s, turn));
 	pthread_mutex_lock(&lock);
 	for (int i = 0; i < shot_count; i++) {
-		if (strcmp(game_name(&shots[i]), game) || !can_turn(&shots[i], turn)) continue;
+		if (strcmp(game_name(&shots[i]), game)) continue;
 		shots[i].turn = turn;
 		shots[i].tried = 0;
 		if (shots[i].thumb) { free(shots[i].thumb); shots[i].thumb = 0; thumbs_kept--; }
@@ -766,12 +795,10 @@ static void draw_grid(int games, int count, int at)
 static void draw_left_out(int y)
 {
 	char line[80];
-	if (!left_scaled && !left_large) return;
+	if (!left_out) return;
 	text(16, y, "Screenshots left out", FG, SMALL);
-	snprintf(line, sizeof line, "%d scaled: taken without Left Shift", left_scaled);
-	if (left_scaled) text(16, y += 12, line, MUTED, SMALL);
-	snprintf(line, sizeof line, "%d too large for the core, or 31 kHz", left_large);
-	if (left_large) text(16, y += 12, line, MUTED, SMALL);
+	snprintf(line, sizeof line, "%d scaled: taken without Left Shift", left_out);
+	text(16, y += 12, line, MUTED, SMALL);
 	text(16, y + 12, "Their names are in /tmp/mistershots.log", MUTED, SMALL);
 }
 
@@ -807,8 +834,8 @@ static void draw_shots(void)
 	int from = shot_mode(s, saved_profile(s), &m);
 	snprintf(line, sizeof line, "%s%s%s", *s->title ? s->title : s->core, digits(s->order, 8) ? "  " : "", nice_date(s->date));
 	text_fit(16, 207, line, 288, FG, LARGE);
-	if (from) snprintf(line, sizeof line, "%s  %dx%d  %.2f Hz", s->core, wide(s), high(s), mode_refresh(&m));
-	else snprintf(line, sizeof line, "%s  %dx%d", s->core, wide(s), high(s));
+	if (from) snprintf(line, sizeof line, "%s  %.2f Hz", size_name(s), mode_refresh(&m));
+	else snprintf(line, sizeof line, "%s", size_name(s));
 	text(16, 220, line, MUTED, SMALL);
 	snprintf(line, sizeof line, "timing: %s", origin[from]);
 	text_right(304, 220, line, ACCENT, SMALL);
@@ -870,8 +897,8 @@ static void draw_view(const Mode *mode)
 	info_drawn = 0;
 	int margin = LW / 20;
 	if (panel) {
-		int w = 144, x = LW - w, y = H > 200 ? 14 : 4, step = H > 200 ? 14 : 11;
-		box(x, 0, w, H, BG);
+		int w = 144, x = LW - w, y = LH > 200 ? 14 : 4, step = LH > 200 ? 14 : 11;
+		box(x, 0, w, LH, BG);
 		x += 6;
 		text(x, y, "Timing", FG, LARGE);
 		y += step + 4;
@@ -891,18 +918,18 @@ static void draw_view(const Mode *mode)
 		if (panel_scope == 2) snprintf(line, sizeof line, "< All %s >", size_name(s));
 		else snprintf(line, sizeof line, "< %s >", panel_scope ? "This screenshot" : "Don't save");
 		text_fit(x, y + 10, line, LW - margin - x, ACCENT, SMALL);
-		if (y + 34 < H) hint(hint(x, y + 24, "A", panel_scope ? "save" : "OK"), y + 24, "B", "cancel");
-		if (y + 58 < H) { text(x, y + 40, "For the CRT. On HDMI", MUTED, SMALL); text(x, y + 49, "leave it on Auto.", MUTED, SMALL); }
+		if (y + 34 < LH) hint(hint(x, y + 24, "A", panel_scope ? "save" : "OK"), y + 24, "B", "cancel");
+		if (y + 58 < LH) { text(x, y + 40, "For the CRT. On HDMI", MUTED, SMALL); text(x, y + 49, "leave it on Auto.", MUTED, SMALL); }
 		return;
 	}
 	if (now_ms() >= info_until) return;
 	info_drawn = 1;
-	int narrow = LW < 224, top = H - 48 - 12 * narrow;
-	box(0, top, LW, H - top, BG);
+	int narrow = LW < 224, top = LH - 48 - 12 * narrow;
+	box(0, top, LW, LH - top, BG);
 	snprintf(line, sizeof line, "%d / %d", at_shot + 1, open_group.count);
 	text_right(LW - margin, top + 4, line, MUTED, SMALL);
 	text_fit(margin, top + 2, *s->title ? s->title : nice_date(s->date), LW - 2 * margin - ((int)strlen(line) + 1) * SMALL, FG, LARGE);
-	snprintf(line, sizeof line, "%s %dx%d %.2f Hz, %s", s->core, W, H, mode_refresh(mode), origin[view_from]);
+	snprintf(line, sizeof line, "%s %.2f Hz, %s%s", size_name(s), mode_refresh(mode), origin[view_from], s->w * s->h != W * H ? ", reduced" : "");
 	text_fit(margin, top + 16, line, LW - 2 * margin, MUTED, SMALL);
 	int x = hint(hint(margin, top + 28, "Y", "timing"), top + 28, "A", "rotate"), y = top + 28;
 	if (narrow) { x = margin; y += 12; }
@@ -923,7 +950,7 @@ static void render(void)
 		draw_view(&m);
 	} else {
 		surface(640, 240);
-		box(0, 0, LW, H, BG);
+		box(0, 0, LW, LH, BG);
 		if (screen == GAMES) draw_games();
 		else if (screen == SHOTS) draw_shots();
 		else if (screen == MENU) draw_list("MiSTerShots", menu_items, MENU_ITEMS, menu_at);
@@ -1132,7 +1159,7 @@ static void start(void)
 	load_choices();
 	for (int i = 0; i < shot_count; i++) {
 		int turn = choice(&turns, game_name(&shots[i]));
-		if (turn > 0 && can_turn(&shots[i], turn)) shots[i].turn = turn;
+		if (turn > 0) shots[i].turn = turn;
 	}
 	list = malloc((size_t)(group_count + 1) * sizeof *list);
 	open_group.shot = malloc((size_t)(shot_count + 1) * sizeof *open_group.shot);
