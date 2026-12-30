@@ -577,6 +577,15 @@ static int shot_mode(const Shot *s, int profile, Mode *m)
 	return from ? from : entry_mode(s, P_AUTO, m);
 }
 
+// The entries the list shows: the consoles only when the machine is unknown,
+// or when one of them was saved.
+static int offered(const Shot *s, int profile, Mode *m)
+{
+	if (profile != P_AUTO && profile != P_60 && profile != P_50 && profile != saved_profile(s) &&
+		(handheld(s->core) || core_profile(s->core) != P_AUTO)) return FROM_NOWHERE;
+	return entry_mode(s, profile, m);
+}
+
 // What a turn is saved for: the game, or the core (an arcade game is one)
 // when the file does not name it.
 static const char *game_name(const Shot *s)
@@ -847,13 +856,16 @@ static void draw_view(const Mode *mode)
 		x += 6;
 		text(x, y, "Timing", FG, LARGE);
 		y += step + 4;
-		for (int p = 0; p < PROFILES; p++, y += step) {
+		for (int p = 0; p < PROFILES; p++) {
 			Mode m;
-			int from = entry_mode(s, p, &m), color = p == panel_at ? BG : from ? FG : DIM;
+			int from = offered(s, p, &m), color = p == panel_at ? BG : FG;
+			if (!from) continue;
 			if (p == panel_at) box(x - 3, y - 2, w - 4 - margin, step - 1, ACCENT);
 			snprintf(line, sizeof line, "%s%s%s", profile_names[p], p ? "" : ": ", p ? "" : from == FROM_TABLE ? profile_names[core_profile(s->core)] : origin[from]);
 			text(x, y, line, color, SMALL);
-			if (from && y < H) { snprintf(line, sizeof line, "%.2f", mode_refresh(&m)); text_right(LW - margin - 2, y, line, color, SMALL); }
+			snprintf(line, sizeof line, "%.2f", mode_refresh(&m));
+			text_right(LW - margin - 2, y, line, color, SMALL);
+			y += step;
 		}
 		y += 3;
 		text(x, y, "Save it for", MUTED, SMALL);
@@ -961,7 +973,7 @@ static void press_panel(int pad)
 	if (pad & (B_UP | B_DOWN)) {
 		Mode m;
 		int p = panel_at;
-		do p = (p + (pad & B_DOWN ? 1 : PROFILES - 1)) % PROFILES; while (p != P_AUTO && !entry_mode(s, p, &m));
+		do p = (p + (pad & B_DOWN ? 1 : PROFILES - 1)) % PROFILES; while (p != P_AUTO && !offered(s, p, &m));
 		panel_at = view_profile = p; // shown at once
 	}
 	if (pad & B_LEFT) panel_scope = (panel_scope + 2) % 3;

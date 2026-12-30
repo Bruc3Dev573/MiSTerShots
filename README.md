@@ -89,11 +89,11 @@ If a picture looks too wide or too narrow on your CRT, press **Y** in full scree
 | Entry | Choose it when |
 |---|---|
 | Auto | Always, unless something looks wrong. It says which console it picked |
-| SNES / NES, Mega Drive, PC Engine, Neo Geo, CPS-3, PlayStation | The game comes from that machine and Auto did not recognise it |
-| Generic 60 Hz | Any other machine, American or Japanese |
-| Generic 50 Hz | Any other machine, European (PAL) |
+| Generic 60 Hz | You want a plain American or Japanese signal |
+| Generic 50 Hz | The game is European (PAL) and Auto picked 60 Hz |
+| SNES / NES, Mega Drive, PC Engine, Neo Geo, CPS-3, PlayStation | You know the game comes from that machine |
 
-Entries that do not fit the picture are greyed out.
+The consoles are listed only when the gallery cannot tell where the screenshot comes from, as with most arcade games. A Game Boy Advance or SNES screenshot has just Auto and the two generic entries: a handheld had its own screen and never sent a signal to a television.
 
 Then **Save it for** asks which screenshots the choice is for. Change it with left and right:
 

@@ -89,11 +89,11 @@ Se sul tuo CRT un'immagine è troppo larga o troppo stretta, premi **Y** a scher
 | Voce | Quando sceglierla |
 |---|---|
 | Auto | Sempre, a meno che qualcosa non sia sbagliato. Dice quale console ha scelto |
-| SNES / NES, Mega Drive, PC Engine, Neo Geo, CPS-3, PlayStation | Il gioco viene da quella macchina e Auto non l'ha riconosciuta |
-| Generic 60 Hz | Qualsiasi altra macchina, americana o giapponese |
-| Generic 50 Hz | Qualsiasi altra macchina, europea (PAL) |
+| Generic 60 Hz | Vuoi un normale segnale americano o giapponese |
+| Generic 50 Hz | Il gioco è europeo (PAL) e Auto ha scelto 60 Hz |
+| SNES / NES, Mega Drive, PC Engine, Neo Geo, CPS-3, PlayStation | Sai che il gioco viene da quella macchina |
 
-Le voci non adatte a quell'immagine sono in grigio.
+Le console compaiono solo quando la galleria non può sapere da dove viene lo screenshot, come per quasi tutti gli arcade. Uno screenshot del Game Boy Advance o della SNES ha solo Auto e le due voci generiche: una console portatile aveva il suo schermo e non mandava alcun segnale al televisore.
 
 Poi **Save it for** chiede per quali screenshot vale la scelta. Si cambia con sinistra e destra:
 
