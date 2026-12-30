@@ -43,7 +43,7 @@ Senza Shift salva l'immagine già scalata per l'uscita video. Quei file non cont
 | Y | ricerca | timing |
 | Start | menu | mostra o nasconde le informazioni |
 
-Nel menu trovi la ricerca (**Search**), gli screenshot recenti (**Recent screenshots**), l'elenco dei core (**Choose core**), l'ordinamento (**Sort**) e la chiusura (**Close**), che torna al menu del MiSTer. Puoi uscire anche caricando un altro core.
+Nel menu trovi la ricerca (**Search**), gli screenshot recenti (**Recent screenshots**), l'elenco dei core (**Choose core**), l'ordinamento (**Sort**) e la chiusura (**Close**), che torna al menu del MiSTer. Il menu dice anche quanti screenshot sono stati esclusi e perché. Puoi uscire anche caricando un altro core.
 
 Con la tastiera: frecce, Invio, Esc, Pag su e Pag giù. Per cercare basta scrivere. Tab apre il menu; a schermo intero Y apre il timing.
 
@@ -63,7 +63,18 @@ MiSTerShots segue il tuo `MiSTer.ini`: non c'è niente da impostare apposta.
 
 **Tutti e due insieme.** Ogni uscita mostra lo stesso screenshot nello stesso momento: il CRT direttamente, l'HDMI attraverso lo scaler. Con `vga_scaler=1` anche l'uscita analogica passa dallo scaler e non porta più il timing originale.
 
-Gli screenshot di giochi e computer a 31 kHz non si possono mostrare: il core rifiuta qualsiasi segnale che un monitor a 15 kHz non reggerebbe.
+Il core non manda mai più di quello che un monitor a 15 kHz può reggere, qualunque sia lo screenshot.
+
+## Che cosa può mostrare
+
+| Screenshot | Risultato |
+|---|---|
+| Console, portatili e arcade a 15 kHz, anche con larghezze insolite (Street Fighter è 384x224, il modo largo di Street Fighter III 496x224) | Mostrati, con le proporzioni dello schermo originale |
+| PC e altre immagini da 313 a 480 linee, fino a 640x480 o 720x400 | Mostrati in interlacciato a 15 kHz, non con il segnale originale |
+| Giochi europei (PAL) di SNES, Mega Drive e PlayStation | Mostrati a 60 Hz; scegli **Generic 50 Hz** nell'elenco del timing |
+| Più di 307200 pixel: Saturn 704x480, PAL 640x512, 800x600 | Esclusi: troppo grandi per il core |
+| Più larghi di 768 punti, come i giochi su tre schermi | Esclusi |
+| Fatti senza Shift | Esclusi: i pixel originali non ci sono più |
 
 ## Ruotare l'immagine
 
@@ -80,7 +91,7 @@ Un PNG contiene i pixel, non il segnale video. La galleria dice sempre da dove a
 | Scritta | Significato |
 |---|---|
 | measured | È scritto nel file che cosa stava inviando il core. Lo fanno solo alcune versioni modificate di MiSTer |
-| from table | Valori noti per SNES, NES, Mega Drive, Mega CD, 32X, Master System, PC Engine, Neo Geo, PlayStation e CPS-3 |
+| from table | Valori noti per SNES, NES, Mega Drive, Mega CD, 32X, Master System, PC Engine, Neo Geo, PlayStation, CPS-3 e i giochi CPS-1 e CPS-2 più conosciuti |
 | estimated | Ricavato dalle dimensioni dell'immagine: 60 Hz, oppure 50 Hz se ha le linee di un'immagine PAL |
 | chosen | L'hai scelto tu |
 
@@ -91,7 +102,7 @@ Se sul tuo CRT un'immagine è troppo larga o troppo stretta, premi **Y** a scher
 | Auto | Sempre, a meno che qualcosa non sia sbagliato. Dice quale console ha scelto |
 | Generic 60 Hz | Vuoi un normale segnale americano o giapponese |
 | Generic 50 Hz | Il gioco è europeo (PAL) e Auto ha scelto 60 Hz |
-| SNES / NES, Mega Drive, PC Engine, Neo Geo, CPS-3, PlayStation | Sai che il gioco viene da quella macchina |
+| SNES / NES, Mega Drive, PC Engine, Neo Geo, CPS-1 / 2, CPS-3, PlayStation | Sai che il gioco viene da quella macchina |
 
 Le console compaiono solo quando la galleria non può sapere da dove viene lo screenshot, come per quasi tutti gli arcade. Uno screenshot del Game Boy Advance o della SNES ha solo Auto e le due voci generiche: una console portatile aveva il suo schermo e non mandava alcun segnale al televisore.
 
@@ -123,7 +134,7 @@ Puoi rinominare un file per dargli un titolo. Lascia la data davanti: `20261229_
 | Problema | Che cosa fare |
 |---|---|
 | "No raw screenshots on the SD card" | Fanne uno con **Shift sinistro + Win + Stamp** |
-| Mancano degli screenshot | Sono stati fatti senza Shift, oppure sono immagini a 31 kHz |
+| Mancano degli screenshot | Il menu (Start) dice quanti sono stati esclusi e perché. Vedi [Che cosa può mostrare](#che-cosa-può-mostrare) |
 | Sul CRT i colori sono giusti ma l'immagine è troppo larga o stretta | Premi Y a schermo intero e scegli la console |
 | L'immagine è coricata su un lato | Premi A a schermo intero |
 | L'immagine sul CRT non è centrata | **CRT H offset** e **CRT V offset** nel menu del MiSTer (F12) |

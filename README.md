@@ -43,7 +43,7 @@ Without Shift, MiSTer saves the picture scaled to the video output. Those files 
 | Y | search | timing |
 | Start | menu | show or hide the information |
 
-The menu has search, recent screenshots, the list of cores, the sort order, and **Close**, which returns to the MiSTer menu. You can also leave by loading another core.
+The menu has search, recent screenshots, the list of cores, the sort order, and **Close**, which returns to the MiSTer menu. It also says how many screenshots were left out and why. You can also leave by loading another core.
 
 On a keyboard: arrows, Enter, Esc, Page Up and Page Down. Just start typing to search. Tab is the menu, Y in full screen is the timing.
 
@@ -63,7 +63,18 @@ MiSTerShots follows your `MiSTer.ini`; there is nothing to set for it.
 
 **Both together.** Each output shows the same screenshot at the same time: the CRT directly, HDMI through the scaler. With `vga_scaler=1` the analog output is scaled as well and does not carry the original timing.
 
-Screenshots of 31 kHz games and computers cannot be shown: the core refuses any signal a 15 kHz monitor could not take.
+The core never sends more than a 15 kHz monitor can take, whatever the screenshot.
+
+## What it can show
+
+| Screenshot | Result |
+|---|---|
+| Consoles, handhelds and arcade games at 15 kHz, odd widths included (Street Fighter is 384x224, the wide mode of Street Fighter III 496x224) | Shown, in the shape of the original screen |
+| PC and other pictures with 313 to 480 lines, up to 640x480 or 720x400 | Shown interlaced at 15 kHz, not with their original signal |
+| European (PAL) games of SNES, Mega Drive and PlayStation | Shown at 60 Hz; choose **Generic 50 Hz** in the timing list |
+| More than 307200 pixels: Saturn 704x480, PAL 640x512, 800x600 | Left out: too large for the core |
+| Wider than 768 dots, such as the games on three screens | Left out |
+| Taken without Shift | Left out: the original pixels are gone |
 
 ## Rotate
 
@@ -80,7 +91,7 @@ A PNG holds the pixels, not the video signal. The gallery tells you where the ti
 | Shown as | Meaning |
 |---|---|
 | measured | The file says what the core was sending. Only some modified versions of MiSTer write it |
-| from table | Known values for SNES, NES, Mega Drive, Mega CD, 32X, Master System, PC Engine, Neo Geo, PlayStation and CPS-3 |
+| from table | Known values for SNES, NES, Mega Drive, Mega CD, 32X, Master System, PC Engine, Neo Geo, PlayStation, CPS-3 and the best known CPS-1 and CPS-2 games |
 | estimated | Worked out from the size of the picture: 60 Hz, or 50 Hz when it has the lines of a PAL one |
 | chosen | Your choice |
 
@@ -91,7 +102,7 @@ If a picture looks too wide or too narrow on your CRT, press **Y** in full scree
 | Auto | Always, unless something looks wrong. It says which console it picked |
 | Generic 60 Hz | You want a plain American or Japanese signal |
 | Generic 50 Hz | The game is European (PAL) and Auto picked 60 Hz |
-| SNES / NES, Mega Drive, PC Engine, Neo Geo, CPS-3, PlayStation | You know the game comes from that machine |
+| SNES / NES, Mega Drive, PC Engine, Neo Geo, CPS-1 / 2, CPS-3, PlayStation | You know the game comes from that machine |
 
 The consoles are listed only when the gallery cannot tell where the screenshot comes from, as with most arcade games. A Game Boy Advance or SNES screenshot has just Auto and the two generic entries: a handheld had its own screen and never sent a signal to a television.
 
@@ -123,7 +134,7 @@ You can rename a file to give it a title. Keep the date in front: `20261229_2130
 | Problem | What to do |
 |---|---|
 | "No raw screenshots on the SD card" | Take one with **Left Shift + Win + Print Screen** |
-| Some screenshots are missing | They were taken without Shift, or are 31 kHz pictures |
+| Some screenshots are missing | The menu (Start) says how many were left out and why. See [What it can show](#what-it-can-show) |
 | Colours are fine but the picture is too wide or too narrow on the CRT | Press Y in full screen and choose the console |
 | The picture lies on its side | Press A in full screen |
 | The CRT picture is off centre | **CRT H offset** and **CRT V offset** in the MiSTer menu (F12) |
