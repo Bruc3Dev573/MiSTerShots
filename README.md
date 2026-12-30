@@ -26,7 +26,7 @@ You need a MiSTer (DE10-Nano) and a pad or a keyboard. No SDRAM needed.
 
 Your other scripts are not touched. **On a Mac do not drag the whole `Scripts` folder onto the card:** the Finder offers to *replace* the one already there, and that would delete your scripts.
 
-To update, do the same and let the new files replace the old ones.
+To update, do the same and let the new files replace the old ones. The menu (Start) shows the version you have: compare it with the newest one in [Releases](../../releases).
 
 ## Take screenshots it can show
 

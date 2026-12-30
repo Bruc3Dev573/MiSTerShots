@@ -9,7 +9,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 to=$work/Scripts/MiSTerShots
 mkdir -p "$to"
-gallery/build.sh
+gallery/build.sh "$1"
 cp tools/MiSTerShots.sh "$work/Scripts/"
 cp gallery/mistershots fpga/output_files/MiSTerShots.rbf "$to/"
 cp LICENSE "$to/LICENSE.txt"

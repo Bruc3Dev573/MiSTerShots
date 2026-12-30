@@ -26,7 +26,7 @@ Servono un MiSTer (DE10-Nano) e un pad o una tastiera. La SDRAM non serve.
 
 I tuoi altri script non vengono toccati. **Su Mac non trascinare l'intera cartella `Scripts` sulla scheda:** il Finder propone di *sostituire* quella che c'è già, e così cancelleresti i tuoi script.
 
-Per aggiornare fai la stessa cosa e lascia che i file nuovi sostituiscano i vecchi.
+Per aggiornare fai la stessa cosa e lascia che i file nuovi sostituiscano i vecchi. Il menu (Start) mostra la versione che hai: confrontala con la più recente nella pagina [Releases](../../releases).
 
 ## Fare screenshot che la galleria può mostrare
 

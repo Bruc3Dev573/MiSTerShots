@@ -25,6 +25,9 @@ enum { B_RIGHT = 1, B_LEFT = 2, B_DOWN = 4, B_UP = 8, B_OPEN = 16, B_BACK = 32, 
 	B_ARROWS = B_RIGHT | B_LEFT | B_DOWN | B_UP };
 enum { THUMB_W = 132, THUMB_H = 50, COLS = 4, ROWS = 3, PAGE = COLS * ROWS, THUMBS_KEPT = 400 };
 enum { PICTURE_MAX = PICTURE_W * PICTURE_H * 3 };
+#ifndef VERSION
+#define VERSION "not released"
+#endif
 
 static const char *shots_dir = "/media/fat/screenshots";
 static const char *settings_path = "/media/fat/config/mistershots_timing.tsv";
@@ -854,7 +857,10 @@ static void draw_list(const char *title, const char *const *items, int count, in
 		text_fit(16, y, items[i], 200, i == at ? BG : FG, SMALL);
 		if (screen == MENU && i == 3) text_right(304, y, by_name ? "by name" : "newest first", i == at ? BG : MUTED, SMALL);
 	}
-	if (screen == MENU) draw_left_out(130);
+	if (screen == MENU) {
+		text_right(304, 11, "version " VERSION, MUTED, SMALL);
+		draw_left_out(130);
+	}
 	hint(hint(16, 217, "A", "open"), 217, "B", "back");
 }
 
@@ -1183,7 +1189,7 @@ int main(int argc, char **argv)
 	if (argc > 1) shots_dir = argv[1];
 	double t = now_ms();
 	start();
-	printf("%d raw screenshots, %d groups, %.0f ms\n", shot_count, group_count, now_ms() - t);
+	printf("version " VERSION ", %d raw screenshots, %d groups, %.0f ms\n", shot_count, group_count, now_ms() - t);
 	fflush(stdout);
 	if (!core_start()) return 1;
 	Status s = core_status();
