@@ -6,7 +6,7 @@
 typedef struct { int hz, h, hfp, hs, hbp, v, vfp, vs, vbp, interlaced; } Mode;
 typedef struct { uint8_t m0, m1, c0, c1, ce; uint32_t k; } Pll;
 
-enum { P_AUTO, P_SNES, P_MD, P_PCE, P_NEOGEO, P_CPS3, P_PSX, P_60, P_50, PROFILES };
+enum { P_AUTO, P_SNES, P_MD, P_PCE, P_NEOGEO, P_CPS, P_CPS3, P_PSX, P_60, P_50, PROFILES };
 enum { FROM_NOWHERE, FROM_MEASURE, FROM_TABLE, FROM_ESTIMATE, FROM_USER };
 
 extern const char *const profile_names[PROFILES];

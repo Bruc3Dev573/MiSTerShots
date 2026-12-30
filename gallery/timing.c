@@ -73,7 +73,7 @@ static int estimate(Mode *m, int w, int h, int pal)
 }
 
 const char *const profile_names[PROFILES] = {
-	"Auto", "SNES / NES", "Mega Drive", "PC Engine", "Neo Geo", "CPS-3", "PlayStation", "Generic 60 Hz", "Generic 50 Hz",
+	"Auto", "SNES / NES", "Mega Drive", "PC Engine", "Neo Geo", "CPS-1 / 2", "CPS-3", "PlayStation", "Generic 60 Hz", "Generic 50 Hz",
 };
 
 int profile_mode(int profile, int w, int h, Mode *m)
@@ -95,6 +95,8 @@ int profile_mode(int profile, int w, int h, Mode *m)
 		return 0;
 	case P_NEOGEO:
 		return w >= 300 && w <= 330 && !il && centred(m, w, h, 6000000, 384, 264, 0);
+	case P_CPS:
+		return w == 384 && h == 224 && centred(m, w, h, 8000000, 512, 262, 0);
 	case P_CPS3:
 		return w >= 370 && w <= 500 && !il && centred(m, w, h, 8590900, 546, 264, 0);
 	case P_PSX: { // 3413 clocks of 53.693175 MHz, divided by the mode
@@ -115,6 +117,12 @@ int core_profile(const char *core)
 		{ "SNES", P_SNES }, { "NES", P_SNES }, { "MegaDrive", P_MD }, { "Genesis", P_MD }, { "MegaCD", P_MD },
 		{ "S32X", P_MD }, { "SMS", P_MD }, { "TGFX16", P_PCE }, { "TurboGrafx16", P_PCE }, { "NEOGEO", P_NEOGEO },
 		{ "PSX", P_PSX }, { "sfiii", P_CPS3 }, { "jojo", P_CPS3 }, { "redearth", P_CPS3 }, { "warzard", P_CPS3 },
+		// arcade sets by the start of their name
+		{ "sf2", P_CPS }, { "ssf2", P_CPS }, { "hsf2", P_CPS }, { "sfa", P_CPS }, { "sfz", P_CPS }, { "ffight", P_CPS },
+		{ "ghouls", P_CPS }, { "strider", P_CPS }, { "dino", P_CPS }, { "punisher", P_CPS }, { "wof", P_CPS },
+		{ "captcomm", P_CPS }, { "knights", P_CPS }, { "slammast", P_CPS }, { "ddtod", P_CPS }, { "ddsom", P_CPS },
+		{ "avsp", P_CPS }, { "xmcota", P_CPS }, { "xmvsf", P_CPS }, { "msh", P_CPS }, { "mvsc", P_CPS }, { "vsav", P_CPS },
+		{ "vhunt2", P_CPS }, { "dstlk", P_CPS }, { "nwarr", P_CPS }, { "spf2t", P_CPS }, { "sgemf", P_CPS },
 	};
 	for (size_t i = 0; i < sizeof known / sizeof *known; i++)
 		if (starts(core, known[i].prefix)) return known[i].profile;

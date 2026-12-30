@@ -180,7 +180,7 @@ typedef struct {
 typedef struct { char *core, *title; int *shot, count, dated; } Group;
 
 static Shot *shots;
-static int shot_count;
+static int shot_count, left_scaled, left_large; // shown, and left out
 static Group *groups;
 static int group_count;
 
@@ -222,7 +222,12 @@ static void add_shot(const char *path, const char *core, const char *file)
 	size_t len = (size_t)head[33] << 24 | head[34] << 16 | head[35] << 8 | head[36];
 	if (!memcmp(head + 37, "tEXtMiSTer", 11) && len < 400 && 41 + len <= n)
 		measured = strndup((char *)head + 48, len - 7);
-	if (!raw_size(core, w, h, measured)) { free(measured); return; }
+	if (!raw_size(core, w, h, measured)) {
+		if (h >= 720 || w >= 1024 || !*core) left_scaled++; else left_large++;
+		printf("left out: %s %dx%d\n", path, w, h);
+		free(measured);
+		return;
+	}
 
 	Shot s = { .path = strdup(path), .core = strdup(*core ? core : "No core"), .measured = measured, .w = w, .h = h };
 	s.file = strrchr(s.path, '/') ? strrchr(s.path, '/') + 1 : s.path;
@@ -758,6 +763,18 @@ static void draw_grid(int games, int count, int at)
 	pthread_mutex_unlock(&lock);
 }
 
+static void draw_left_out(int y)
+{
+	char line[80];
+	if (!left_scaled && !left_large) return;
+	text(16, y, "Screenshots left out", FG, SMALL);
+	snprintf(line, sizeof line, "%d scaled: taken without Left Shift", left_scaled);
+	if (left_scaled) text(16, y += 12, line, MUTED, SMALL);
+	snprintf(line, sizeof line, "%d too large for the core, or 31 kHz", left_large);
+	if (left_large) text(16, y += 12, line, MUTED, SMALL);
+	text(16, y + 12, "Their names are in /tmp/mistershots.log", MUTED, SMALL);
+}
+
 static void draw_games(void)
 {
 	char line[200];
@@ -768,6 +785,7 @@ static void draw_games(void)
 	if (!list_count) {
 		text(16, 60, shot_count ? "Nothing found" : "No raw screenshots on the SD card", FG, LARGE);
 		if (!shot_count) text(16, 78, "Take them with Left Shift + Win + Print Screen", MUTED, SMALL);
+		if (!shot_count) draw_left_out(100);
 		return;
 	}
 	const Group *g = &groups[list[at_group]];
@@ -809,6 +827,7 @@ static void draw_list(const char *title, const char *const *items, int count, in
 		text_fit(16, y, items[i], 200, i == at ? BG : FG, SMALL);
 		if (screen == MENU && i == 3) text_right(304, y, by_name ? "by name" : "newest first", i == at ? BG : MUTED, SMALL);
 	}
+	if (screen == MENU) draw_left_out(130);
 	hint(hint(16, 217, "A", "open"), 217, "B", "back");
 }
 
