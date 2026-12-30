@@ -55,6 +55,10 @@ If a button does something unexpected, open the MiSTer menu (F12) and use **Defi
 |---|---|---|
 | ![Screenshots of a game](docs/shots.png) | ![A screenshot full screen](docs/view.png) | ![Choosing the timing](docs/timing.png) |
 
+| Search | Menu | Rotated with A |
+|---|---|---|
+| ![Searching by name](docs/search.png) | ![The menu, with the screenshots left out](docs/menu.png) | ![A picture turned by 90 degrees](docs/rotated.png) |
+
 ## CRT and HDMI
 
 MiSTerShots follows your `MiSTer.ini`; there is nothing to set for it.

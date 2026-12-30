@@ -55,6 +55,10 @@ Se un tasto non fa quello che ti aspetti, apri il menu del MiSTer (F12) e usa **
 |---|---|---|
 | ![Gli screenshot di un gioco](docs/shots.png) | ![Uno screenshot a schermo intero](docs/view.png) | ![La scelta del timing](docs/timing.png) |
 
+| Ricerca | Menu | Ruotata con A |
+|---|---|---|
+| ![La ricerca per nome](docs/search.png) | ![Il menu, con gli screenshot esclusi](docs/menu.png) | ![Un'immagine girata di 90 gradi](docs/rotated.png) |
+
 ## CRT e HDMI
 
 MiSTerShots segue il tuo `MiSTer.ini`: non c'è niente da impostare apposta.
